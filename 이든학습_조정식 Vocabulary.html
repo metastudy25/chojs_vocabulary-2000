@@ -1,0 +1,1146 @@
+<html lang="ko"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#f4f7f9">
+    <title>이든_워드마스터 수능 2000</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        
+        body { font-family: 'Pretendard', sans-serif; background-color: #e9ecef; margin: 0; padding: 0; display: flex; justify-content: center; align-items: flex-start; height: 100dvh; overflow: hidden; user-select: none; }
+        
+        /* 반응형 컨테이너 (모바일~PC 자연스러운 대응) */
+        .app-container { width: 100%; max-width: 900px; height: 100dvh; background-color: #f4f7f9; display: flex; flex-direction: column; box-shadow: 0 0 25px rgba(0,0,0,0.15); overflow-y: auto; overflow-x: hidden; position: relative; transition: all 0.3s ease; }
+
+        /* 상단 패널 */
+        .top-panel { background: white; padding: 12px 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); z-index: 10; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; align-items: center;}
+        .control-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; width: 100%; max-width: 850px;}
+        .control-row select { flex: 1; min-width: 90px; padding: 6px 8px; border-radius: 6px; border: 1px solid #ccc; font-size: 13px; font-weight: bold; color: #222; }
+        
+        .lang-options { display: flex; justify-content: center; gap: 12px; font-size: 14px; font-weight: 800; color: #1a5f7a; white-space: nowrap; flex: 1; min-width: 140px;}
+        .lang-options label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+        .lang-options input[type="radio"] { transform: scale(1.3); margin-right: 4px; }
+        
+        .panel-btns { display: flex; justify-content: center; gap: 8px; flex: 1; min-width: 140px;}
+        .btn-panel { flex: 1; background: #95a5a6; color: white; border: none; padding: 8px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; line-height: 1.3; font-size: 13px; white-space: nowrap; transition: 0.2s;}
+        .btn-panel:active { transform: scale(0.95); }
+        .btn-panel.primary { background: #3498db; }
+        .btn-panel.upload { background: #8e44ad; } 
+        
+        /* 상단 결과 전송 버튼 추가 스타일 */
+        .btn-submit-top { background: #e67e22 !important; border: 1px solid #d35400; animation: pulse 2s infinite; }
+
+        /* 상태 정보 */
+        .status-header { padding: 12px 20px; display: flex; flex-direction: column; width: 100%; box-sizing: border-box; gap: 10px; flex-shrink: 0;}
+        .mode-title { font-size: 18px; font-weight: 900; color: #222; text-align: center; margin: 0; }
+        .status-info-row { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .badge-group { display: flex; gap: 8px; align-items: center; }
+        
+        .progress-badge { font-size: 14px; font-weight: 800; padding: 6px 12px; border-radius: 15px; white-space: nowrap; transition: all 0.3s ease; }
+        .badge-default { background: #e8f4fd; color: #3498db; }
+        
+        /* 2차 학습 회독 뱃지 강조 (가독성 및 시각적 균형) */
+        .badge-cycle-1, .badge-cycle-2, .badge-cycle-3 {
+            font-size: 18px !important;
+            font-weight: 900 !important;
+            padding: 8px 20px !important;
+            border-radius: 30px !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
+            border: 2px solid #ffffff;
+            letter-spacing: 1px;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .badge-cycle-1 { background: #3b82f6 !important; } 
+        .badge-cycle-2 { background: #8b5cf6 !important; } 
+        .badge-cycle-3 { background: #ef4444 !important; } 
+        .badge-cycle-4 { background: #1e293b !important; color: #fff !important; font-size: 16px !important; } 
+
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        .stopwatch-badge { font-size: 16px; font-weight: 900; background: #fff3e0; color: #d35400; padding: 6px 14px; border-radius: 15px; display: none; box-shadow: 0 2px 5px rgba(0,0,0,0.05); letter-spacing: 1px; white-space: nowrap;}
+
+        /* 대시보드 */
+        .dashboard { display: flex; justify-content: space-between; gap: 8px; width: 92%; max-width: 850px; margin: 0 auto 10px auto; flex-shrink: 0;}
+        .box-status { flex: 1; background: white; padding: 8px 0; border-radius: 10px; text-align: center; font-size: 13px; font-weight: bold; box-shadow: 0 1px 5px rgba(0,0,0,0.06); transition: all 0.2s ease;}
+        .box-left { color: #ff5252; border-bottom: 4px solid #ff5252; }
+        .box-mid { color: #f39c12; border-bottom: 4px solid #f39c12; }
+        .box-right { color: #2ed573; border-bottom: 4px solid #2ed573; }
+
+        .timer-container { width: 92%; max-width: 850px; height: 5px; background-color: #ddd; border-radius: 3px; overflow: hidden; display: none; margin: 0 auto 10px auto; flex-shrink: 0;}
+        .timer-bar { height: 100%; width: 100%; background-color: #ff4d4d; }
+
+        /* === 카드 영역 === */
+        .main-area-wrapper { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding: 10px 15px; box-sizing: border-box; position: relative; min-height: 280px;}
+        .main-area { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; perspective: 1000px; }
+        
+        /* 카드 너비 최적화 (PC에서도 지나치게 커지지 않도록) */
+        .swipe-wrapper { width: 95%; max-width: 550px; cursor: grab; position: relative; z-index: 5; touch-action: none; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s; margin: 0 auto; }
+        .swipe-wrapper:active { cursor: grabbing; }
+        
+        .card { width: 100%; aspect-ratio: 1.2 / 1.0; max-height: 55dvh; position: relative; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s, border 0.3s; transform-style: preserve-3d; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); border: 2px solid transparent; background: white; }
+        .card.is-flipped { transform: rotateY(180deg); }
+        
+        .cycle-1 .card { border-color: #3498db; box-shadow: 0 10px 30px rgba(52, 152, 219, 0.25); }
+        .cycle-2 .card { border-color: #9b59b6; box-shadow: 0 10px 30px rgba(155, 89, 182, 0.25); }
+        .cycle-3 .card { border-color: #e74c3c; box-shadow: 0 10px 30px rgba(231, 76, 60, 0.25); }
+        .cycle-4 .card { border-color: #2c3e50; box-shadow: 0 10px 30px rgba(44, 62, 80, 0.25); }
+
+        .card-face { width: 100%; height: 100%; position: absolute; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 18px; background: white; padding: 20px; box-sizing: border-box; text-align: center; }
+        .card-back { transform: rotateY(180deg); background-color: #f0f8ff; }
+        
+        .text-container { width: 100%; height: 75%; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 10px; box-sizing: border-box; word-break: keep-all; gap: 8px;}
+        .word-text { font-weight: 800; line-height: 1.3; transition: font-size 0.1s ease; text-align: center; width: 100%; margin: 0;}
+
+        .guide-text { font-size: 13px; color: #bbb; position: absolute; bottom: 15px; transition: 0.3s; }
+        .academy-logo { margin-top: 15px; font-size: 15px; font-weight: 900; color: #b2bec3; letter-spacing: 2px; text-align: center; flex-shrink: 0; padding-bottom: 10px;}
+
+        .swipe-info-guide { width: 100%; text-align: center; padding: 12px 0; background: #fff; border-top: 1px solid #eee; display: flex; justify-content: space-around; font-size: 13px; font-weight: bold; flex-shrink: 0;}
+        .guide-item { display: flex; flex-direction: column; gap: 4px; }
+
+        /* === 모달 === */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: rgba(0,0,0,0.75); z-index: 100; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+        .modal-content { background: white; padding: 25px; border-radius: 20px; width: 85%; max-width: 460px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.4); max-height: 90dvh; display: flex; flex-direction: column; overflow-y: auto;}
+        
+        .input-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+        .input-group input { padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 15px; text-align: center; font-family: 'Pretendard'; }
+        
+        .btn-main { width: 100%; padding: 15px; border-radius: 12px; border: none; font-weight: bold; cursor: pointer; font-size: 15px; color: white; transition: 0.2s; flex-shrink: 0;}
+        .btn-blue { background: #3498db; }
+        .btn-orange { background: #f39c12; }
+        .btn-green { background: #2ed573; }
+        .btn-gray { background: #95a5a6; margin-top: 10px;}
+        .btn-dark { background: #34495e; }
+        .btn-submit { background: #e67e22; border: 2px solid #d35400; box-shadow: 0 4px 10px rgba(211,84,0,0.3); animation: pulse 2s infinite; margin-top: 10px;}
+        .btn-admin { background: #8e44ad; } 
+        .btn-danger { background-color: #e74c3c !important; color: #ffffff !important; margin-top: 10px;}
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        
+        .hidden { display: none !important; }
+        .textbook-title { font-size: 20px; font-weight: 900; color: #1a5f7a; margin-bottom: 15px; background: #e8f4fd; padding: 10px; border-radius: 10px; }
+
+        .table-responsive { width: 100%; overflow-x: auto; margin-bottom: 15px; flex: 1; min-height: 200px; border-radius: 8px; border: 1px solid #eee;}
+        .history-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; white-space: nowrap; }
+        .history-table th, .history-table td { border: 1px solid #ddd; padding: 10px 5px; vertical-align: middle; }
+        .history-table th { background: #fdf2e9; color: #333; font-weight: bold; position: sticky; top: 0; font-size: 13px; z-index: 2;}
+        .history-table td { color: #555; }
+        .wrong-words-cell { max-height: 80px; overflow-y: auto; display: block; text-align: left; font-size: 11px; line-height: 1.4; padding: 6px; background: #fffcfc;}
+
+        /* PC, 태블릿 완벽 대응 반응형 미디어 쿼리 추가 */
+        @media (min-width: 768px) {
+            body { background-color: #cbd5e1; align-items: center; } 
+            .app-container { max-width: 1000px; height: 96dvh; margin-top: 2dvh; border-radius: 20px; box-shadow: 0 10px 50px rgba(0,0,0,0.3); }
+            .top-panel, .status-header, .dashboard, .timer-container { padding: 15px 30px; }
+            .control-row select { font-size: 15px; padding: 8px 12px; }
+            .btn-panel { font-size: 14px; padding: 10px 14px; }
+            .mode-title { font-size: 24px; }
+            .box-status { font-size: 16px; padding: 15px 0; }
+            .swipe-info-guide { padding: 15px 0; font-size: 15px; }
+            .card { max-height: 60dvh; } 
+            .academy-logo { font-size: 14px; padding-bottom: 20px; }
+        }
+        @media (max-height: 650px), (orientation: landscape) {
+            .top-panel { padding: 8px 10px; gap: 6px; }
+            .control-row select { padding: 4px 6px; font-size: 12px; }
+            .card { max-height: 50dvh; } 
+        }
+    </style>
+</head>
+<body>
+
+<iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+
+<div class="app-container">
+    <input type="file" id="csvFileInput" accept=".csv" onchange="handleCsvUpload(event)" style="display:none;">
+
+    <div id="modalOverlay" class="modal-overlay" style="display: flex;">
+        
+        <div id="adminModal" class="modal-content">
+            <h2 style="color:#8e44ad; margin-top:0;">Master 관리자 모드</h2>
+            <p style="font-size: 14px; color: #666;">배포할 교재 이름과 CSV를 넣어주세요.</p>
+            <input type="text" id="adminBookName" placeholder="교재 제목 입력 (예: 워드마스터 1-10)" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #8e44ad; margin-bottom: 15px; text-align: center; box-sizing: border-box;">
+            <button class="btn-main btn-admin" onclick="triggerCsvUpload()">1. CSV 단어장 업로드</button>
+            <button class="btn-main btn-blue" id="genFileBtn" onclick="generateStudentFile()" style="opacity: 1;">2. 학생용 파일 제작 &amp; 다운로드</button>
+            <p id="uploadStatus" style="font-size: 12px; color: #e74c3c; margin-top: 10px;">파일을 업로드하면 버튼이 활성화됩니다.</p>
+        </div>
+
+        <div id="startModal" class="modal-content hidden">
+            <div id="studentBookTitle" class="textbook-title">교재명이 표시됩니다</div>
+            
+            <div id="loginSection">
+                <div class="input-group">
+                    <input type="number" id="seatInput" placeholder="좌석번호" min="1" max="99">
+                    <input type="text" id="nameInput" placeholder="학생 이름 (예: 권다은)">
+                    <input type="password" id="pwInput" placeholder="시트 비밀번호 (예: 129200)">
+                </div>
+                <button id="loginBtn" class="btn-main btn-blue" onclick="performLogin()">로그인하여 시작하기</button>
+            </div>
+
+            <div id="menuSection" class="hidden">
+                <div style="background:#fdf2e9; padding:15px; border-radius:12px; margin-bottom:15px; text-align:left; font-size:14px; font-weight: bold; color: #1a5f7a;">
+                    <label style="display: flex; align-items: center; margin-bottom: 8px;"><input type="radio" name="modalLang" value="en2ko" checked="" style="transform: scale(1.4); margin-right: 8px;"> 영어 ➔ 한글 연습</label>
+                    <label style="display: flex; align-items: center;"><input type="radio" name="modalLang" value="ko2en" style="transform: scale(1.4); margin-right: 8px;"> 한글 ➔ 영어 연습</label>
+                </div>
+                
+                <div id="authBtnGroup" style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                    <button class="btn-main btn-blue" style="margin:0; font-size:14px; padding:15px 5px;" onclick="initApp(1, true)">1차 (단어 익히기)</button>
+                    <button class="btn-main btn-orange" style="margin:0; font-size:14px; padding:15px 5px;" onclick="initApp(2, true)">2차 (박스 분류)</button>
+                    <button class="btn-main btn-green" style="margin:0; font-size:14px; padding:15px 5px;" onclick="initApp(3, true)">3차 (3초 테스트)</button>
+                    <button class="btn-main btn-dark" style="margin:0; font-size:14px; padding:15px 5px;" onclick="startMode4()">4차 (오답 복습)</button>
+                </div>
+                
+                <div style="display:flex; flex-direction:column; gap: 10px; margin-top: 20px;">
+                    <button class="btn-main btn-submit" style="margin:0; padding:16px; font-size:16px;" onclick="sendDataToGoogleForm()">📊 학습 결과 원장님께 전송하기</button>
+                    <button class="btn-main" style="background:#2c3e50; margin:0; padding:12px; font-size:14px;" onclick="showGuideModal()">📱 홈 화면에 앱 만들기 (가이드)</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="guideModal" class="modal-content hidden">
+            <h2 style="color:#2c3e50; margin-top:0; font-size: 22px;">📱 바탕화면 바로가기 만들기</h2>
+            <div style="text-align: left; font-size: 14px; color: #333; line-height: 1.6; background:#f4f7f9; padding:15px; border-radius:12px; margin-bottom:15px;">
+                <p style="margin-top:0;">매번 카톡에서 열 필요 없이 바탕화면에 <b>바로가기 아이콘</b>을 설치할 수 있습니다.</p>
+                <hr style="border:0; border-top:1px solid #ddd; margin:10px 0;">
+                <p style="color:#1a5f7a; font-weight:bold;">🍎 아이폰 (Safari) 사용자</p>
+                <p style="margin:5px 0 10px 0;">1. 화면 하단의 <b>[공유하기(네모와 화살표)]</b> 아이콘 클릭<br>
+                2. 메뉴를 위로 올려 <b>[홈 화면에 추가]</b> 클릭</p>
+                
+                <p style="color:#1a5f7a; font-weight:bold;">🤖 안드로이드 (Chrome) 사용자</p>
+                <p style="margin:5px 0 0 0;">1. 화면 우측 상단의 <b>[점 3개(⋮)]</b> 메뉴 클릭<br>
+                2. <b>[홈 화면에 추가]</b> 클릭</p>
+            </div>
+            <button class="btn-main btn-gray" onclick="closeGuideModal()">뒤로 가기</button>
+        </div>
+
+        <div id="resultModal" class="modal-content hidden">
+            <h2 id="resultTitle" style="font-size: 24px;">단계 완료!</h2>
+            <div style="display: flex; justify-content: space-around; margin: 15px 0; font-weight: bold; font-size: 15px;">
+                <div style="color:#ff5252;">좌 <br><span id="resLeft" style="font-size:22px;">0</span></div>
+                <div style="color:#f39c12;">중 <br><span id="resMid" style="font-size:22px;">0</span></div>
+                <div style="color:#2ed573;">우 <br><span id="resRight" style="font-size:22px;">0</span></div>
+            </div>
+            <p id="resultMsg" style="font-size:15px; color:#666; margin:10px 0 20px 0; line-height:1.5; font-weight: bold;"></p>
+            
+            <button class="btn-main btn-submit" onclick="sendDataToGoogleForm()">📊 학습 결과 전송하기</button>
+            <div id="resultActionBtns" style="display:flex; flex-direction:column; gap:8px; margin-top: 10px;"></div>
+        </div>
+
+        <div id="historyModal" class="modal-content hidden">
+            <h2 style="color:#333; margin-bottom: 15px; font-size: 22px;">내 학습 기록</h2>
+            <div class="table-responsive">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th style="min-width:60px;">단원/일시</th>
+                            <th>1차</th>
+                            <th>2차</th>
+                            <th>3차</th>
+                            <th>4차</th>
+                            <th style="min-width:50px;">총시간</th>
+                            <th style="min-width:110px;">3/4차 오답<br>(단어|뜻)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyList"></tbody>
+                </table>
+            </div>
+            
+            <button class="btn-main btn-submit" onclick="sendDataToGoogleForm()" style="width: 90%; margin: 0 auto 10px;">📊 현재 기록 원장님께 전송하기</button>
+            <button class="btn-main btn-export" style="width: 90%; margin: 0 auto 10px; background:#34495e;" onclick="exportToCSV()">엑셀(CSV) 백업 다운로드</button>
+            <div style="display: flex; gap: 10px; width: 90%; margin: 0 auto;">
+                <button class="btn-main btn-danger" onclick="clearAllHistory()">기록 초기화</button>
+                <button class="btn-main btn-gray" onclick="closeHistory()">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="top-panel">
+        <div class="control-row">
+            <select id="chapterSelect" onchange="handleChapterChange(event)"><option value="01 단원">01 단원</option><option value="02 단원">02 단원</option><option value="03 단원">03 단원</option><option value="04 단원">04 단원</option><option value="05 단원">05 단원</option><option value="06 단원">06 단원</option><option value="07 단원">07 단원</option><option value="08 단원">08 단원</option><option value="09 단원">09 단원</option><option value="10 단원">10 단원</option><option value="11 단원">11 단원</option><option value="12 단원">12 단원</option><option value="13 단원">13 단원</option><option value="14 단원">14 단원</option><option value="15 단원">15 단원</option><option value="16 단원">16 단원</option><option value="17 단원">17 단원</option><option value="18 단원">18 단원</option><option value="19 단원">19 단원</option><option value="20 단원">20 단원</option><option value="21 단원">21 단원</option><option value="22 단원">22 단원</option><option value="23 단원">23 단원</option><option value="24 단원">24 단원</option><option value="25 단원">25 단원</option><option value="26 단원">26 단원</option><option value="27 단원">27 단원</option><option value="28 단원">28 단원</option><option value="29 단원">29 단원</option><option value="30 단원">30 단원</option><option value="31 단원">31 단원</option><option value="32 단원">32 단원</option><option value="33 단원">33 단원</option><option value="34 단원">34 단원</option><option value="35 단원">35 단원</option><option value="36 단원">36 단원</option><option value="37 단원">37 단원</option><option value="38 단원">38 단원</option><option value="39 단원">39 단원</option><option value="40 단원">40 단원</option><option value="41 단원">41 단원</option><option value="42 단원">42 단원</option><option value="43 단원">43 단원</option><option value="44 단원">44 단원</option><option value="45 단원">45 단원</option><option value="46 단원">46 단원</option><option value="47 단원">47 단원</option><option value="48 단원">48 단원</option><option value="49 단원">49 단원</option><option value="50 단원">50 단원</option></select>
+            <select id="fontSizeLevel" onchange="updateUI()">
+                <option value="0.7">소</option>
+                <option value="0.9">중</option>
+                <option value="1.1" selected="">대 (기본)</option>
+                <option value="1.4">특대</option>
+                <option value="1.7">초대</option>
+            </select>
+            <button class="btn-panel upload" id="btnUpload" onclick="triggerCsvUpload()">업로드</button>
+        </div>
+        <div class="control-row">
+            <div class="lang-options">
+                <label><input type="radio" name="topLang" value="en2ko" onchange="syncLangAndUpdate()" checked=""> 영➔한</label>
+                <label><input type="radio" name="topLang" value="ko2en" onchange="syncLangAndUpdate()"> 한➔영</label>
+            </div>
+            <div class="panel-btns">
+                <button class="btn-panel btn-submit-top" onclick="sendDataToGoogleForm()">결과전송</button>
+                <button class="btn-panel" onclick="showHistory()">기록보기</button>
+                <button class="btn-panel primary" onclick="showStartModal()">처음으로</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-header">
+        <div class="mode-title" id="modeTitle">모드 선택</div>
+        <div class="status-info-row">
+            <div class="badge-group">
+                <div class="progress-badge badge-default" id="cycleBadge" style="display: none;">1회독</div>
+                <div class="progress-badge badge-default" id="progressText">0 / 0</div>
+            </div>
+            <div class="stopwatch-badge" id="stopwatchDisplay" style="display:block;">⏱ 00:00</div>
+        </div>
+    </div>
+    
+    <div class="timer-container" id="timerContainer"><div class="timer-bar" id="timerBar"></div></div>
+    
+    <div class="dashboard" id="mainDash">
+        <div class="box-status box-left">모름 <span id="cntLeft">0</span></div>
+        <div class="box-status box-mid">지연 <span id="cntMid">0</span></div>
+        <div class="box-status box-right">완벽 <span id="cntRight">0</span></div>
+    </div>
+
+    <div class="main-area-wrapper">
+        <div class="main-area" id="mainArea">
+            <div class="swipe-wrapper" id="swipeWrapper">
+                <div class="card" id="wordCard">
+                    <div class="card-face" id="cardFront"><div class="text-container" id="frontText"></div><div class="guide-text" id="frontGuide">터치하여 확인</div></div>
+                    <div class="card-face card-back"><div class="text-container" id="backText"></div><div class="guide-text" id="backGuide">밀어서 분류하세요</div></div>
+                </div>
+            </div>
+        </div>
+        <div class="academy-logo">미사이든학원</div>
+    </div>
+    
+    <div class="swipe-info-guide" id="swipeInfoGuide">
+        <div class="guide-item" style="color:#ff5252;"><span>←</span><span>모름 / 틀림</span></div>
+        <div class="guide-item" style="color:#f39c12;"><span>↑</span><span>1~3초 걸림</span></div>
+        <div class="guide-item" style="color:#2ed573;"><span>→</span><span>0.5초 컷!</span></div>
+    </div>
+</div>
+
+<script>
+    /* =======================================================
+       🌟 환경 변수 및 설정 (영어 3열 파싱, 인증 유지)
+       ======================================================= */
+    const EMBEDDED_DATA = [{"chapter":"01 단원","word":"advent","meaning":"도래, 출현"},{"chapter":"01 단원","word":"arise","meaning":"발생하다, 일어나다, 유발되다"},{"chapter":"01 단원","word":"arouse","meaning":"불러일으키다"},{"chapter":"01 단원","word":"aquaculture","meaning":"수경 재배, 수산 양식"},{"chapter":"01 단원","word":"blossom","meaning":"꽃; 꽃이 피다, 발달하여 ~가 되다"},{"chapter":"01 단원","word":"coin","meaning":"만들어 내다"},{"chapter":"01 단원","word":"devise","meaning":"고안하다"},{"chapter":"01 단원","word":"elicit","meaning":"유도하다"},{"chapter":"01 단원","word":"emerge","meaning":"드러나다, 헤쳐 나오다"},{"chapter":"01 단원","word":"erect","meaning":"만들다, 설립하다, 세우다"},{"chapter":"01 단원","word":"establish","meaning":"설립하다, 규명하다"},{"chapter":"01 단원","word":"fashion","meaning":"유행, 의류업, 방식; 만들다"},{"chapter":"01 단원","word":"formulate","meaning":"만들어 내다"},{"chapter":"01 단원","word":"found","meaning":"설립하다, ~에 기반을 두다"},{"chapter":"01 단원","word":"generate","meaning":"발생시키다"},{"chapter":"01 단원","word":"glaciate","meaning":"얼리다, 얼음(빙하)으로 덮다"},{"chapter":"01 단원","word":"improvise","meaning":"뭐든 있는 것으로 만들다, 즉흥적으로 하다"},{"chapter":"01 단원","word":"incubation","meaning":"배양"},{"chapter":"01 단원","word":"launch","meaning":"출시하다, 시작하다, 띄우다"},{"chapter":"01 단원","word":"originate","meaning":"시작하다, 발명하다"},{"chapter":"01 단원","word":"outbreak","meaning":"발발"},{"chapter":"01 단원","word":"pioneer","meaning":"개척자; 개척하다"},{"chapter":"01 단원","word":"pre-date","meaning":"먼저 형성되다"},{"chapter":"01 단원","word":"resultant","meaning":"그 결과로 생긴, 그에 따른"},{"chapter":"01 단원","word":"spring","meaning":"봄, 탄성; 튀다, 갑자기 생겨나다"},{"chapter":"01 단원","word":"sprout","meaning":"싹이 나다"},{"chapter":"01 단원","word":"stem from","meaning":"~에서 생겨나다"},{"chapter":"01 단원","word":"take place","meaning":"일어나다"},{"chapter":"01 단원","word":"underlie","meaning":"~의 근본 원인이 되다"},{"chapter":"01 단원","word":"weave","meaning":"(옷감 등을) 짜다, 만들다; 무늬"},{"chapter":"01 단원","word":"animate","meaning":"~에 생명을 불어넣다; 살아 있는, 생물인"},{"chapter":"01 단원","word":"artificial","meaning":"인공의, 거짓된"},{"chapter":"01 단원","word":"bring about","meaning":"유발하다"},{"chapter":"01 단원","word":"cause","meaning":"원인, 대의명분; 야기하다"},{"chapter":"01 단원","word":"fruitful","meaning":"생산적인"},{"chapter":"01 단원","word":"manufacture","meaning":"제조하다; 제조, 생산"},{"chapter":"01 단원","word":"provoke","meaning":"유발하다, 야기하다"},{"chapter":"01 단원","word":"sculpt","meaning":"조각하다, (형상을) 만들다, 형태를 이루다"},{"chapter":"01 단원","word":"compose","meaning":"구성하다, 작곡하다, 가다듬다"},{"chapter":"01 단원","word":"comprise","meaning":"~으로 구성되다, 이루어지다"},{"chapter":"02 단원","word":"consist","meaning":"구성되어 있다, 일치하다, ~에 있다"},{"chapter":"02 단원","word":"constitute","meaning":"~를 구성하다, 제정하다"},{"chapter":"02 단원","word":"form","meaning":"형성되다, 구성하다; 형식, 종류"},{"chapter":"02 단원","word":"presence","meaning":"출석, 참석, 존재, 있음"},{"chapter":"02 단원","word":"entire","meaning":"전체의"},{"chapter":"02 단원","word":"fraction","meaning":"부분, 분수"},{"chapter":"02 단원","word":"incidental","meaning":"부수적인, 수반되는"},{"chapter":"02 단원","word":"particle","meaning":"아주 작은 입자"},{"chapter":"02 단원","word":"phase","meaning":"단계"},{"chapter":"02 단원","word":"portion","meaning":"부분; 나누다"},{"chapter":"02 단원","word":"proportion","meaning":"부분, 균형, 크기"},{"chapter":"02 단원","word":"segment","meaning":"부분"},{"chapter":"02 단원","word":"basis","meaning":"근거, 기초"},{"chapter":"02 단원","word":"component","meaning":"(구성) 요소; 구성하고 있는"},{"chapter":"02 단원","word":"conception","meaning":"구상, 이해, (난소의) 수정"},{"chapter":"02 단원","word":"configure","meaning":"형성하다, (컴퓨터의) 환경을 설정하다"},{"chapter":"02 단원","word":"construct","meaning":"건설하다, 구성하다; 생각, (복합) 개념"},{"chapter":"02 단원","word":"element","meaning":"요소, 원소"},{"chapter":"02 단원","word":"entity","meaning":"실재, 본체, 독립체"},{"chapter":"02 단원","word":"equip","meaning":"장비를 갖추다, 준비를 갖춰주다"},{"chapter":"02 단원","word":"formative","meaning":"형태를 이루는, 형성기의"},{"chapter":"02 단원","word":"institute","meaning":"기관; 도입하다, 시작하다"},{"chapter":"02 단원","word":"notion","meaning":"개념, 관념, 생각"},{"chapter":"02 단원","word":"organize","meaning":"조직하다, 체계화하다"},{"chapter":"02 단원","word":"sphere","meaning":"구, 범위, 영역"},{"chapter":"02 단원","word":"surround","meaning":"둘러싸다"},{"chapter":"02 단원","word":"source","meaning":"공급원"},{"chapter":"02 단원","word":"community","meaning":"주민"},{"chapter":"02 단원","word":"structural","meaning":"구조적인"},{"chapter":"02 단원","word":"underpinning","meaning":"기반"},{"chapter":"02 단원","word":"accompany","meaning":"동행하다, 함께 있다, 반주하다"},{"chapter":"02 단원","word":"accumulate","meaning":"모으다"},{"chapter":"02 단원","word":"aggregate","meaning":"합계; 모으다; 총체적인"},{"chapter":"02 단원","word":"assemble","meaning":"모으다, 조립하다"},{"chapter":"02 단원","word":"assimilate","meaning":"완전히 이해하다, 동화되다"},{"chapter":"02 단원","word":"band","meaning":"밴드; 무리를 이루다, 끈으로 묶다"},{"chapter":"02 단원","word":"bind","meaning":"결합시키다, 묶다"},{"chapter":"02 단원","word":"bond","meaning":"유대; 유대감을 형성하다"},{"chapter":"02 단원","word":"cohesive","meaning":"화합하는"},{"chapter":"02 단원","word":"coinicide","meaning":"동시에 발생하다, 일치하다, 만나다"},{"chapter":"03 단원","word":"collaborate","meaning":"협력하다"},{"chapter":"03 단원","word":"collude","meaning":"공모(결탁)하다"},{"chapter":"03 단원","word":"combine","meaning":"결합하다"},{"chapter":"03 단원","word":"congregate","meaning":"모이다"},{"chapter":"03 단원","word":"convene","meaning":"소집하다"},{"chapter":"03 단원","word":"converge","meaning":"모이다"},{"chapter":"03 단원","word":"cooperate","meaning":"협동하다"},{"chapter":"03 단원","word":"enclose","meaning":"에워싸다, 동봉하다"},{"chapter":"03 단원","word":"fuse","meaning":"융합시키다; 퓨즈"},{"chapter":"03 단원","word":"heap","meaning":"더미; 쌓아 올리다"},{"chapter":"03 단원","word":"incorporate","meaning":"포함하다, 설립하다"},{"chapter":"03 단원","word":"integrate","meaning":"통합시키다, (구성원으로) 통합되다"},{"chapter":"03 단원","word":"merge","meaning":"합치다, 어우러지다"},{"chapter":"03 단원","word":"participate","meaning":"참가(참여)하다"},{"chapter":"03 단원","word":"recruit","meaning":"모집하다, 설득하다"},{"chapter":"03 단원","word":"subscribe to","meaning":"~에 동의하다, ~을 구독하다"},{"chapter":"03 단원","word":"summon","meaning":"소환하다, 호출하다"},{"chapter":"03 단원","word":"synthesize","meaning":"합성하다, 종합하다"},{"chapter":"03 단원","word":"uniformity","meaning":"획일성"},{"chapter":"03 단원","word":"unite","meaning":"통합시키다, 연합하다"},{"chapter":"03 단원","word":"ally","meaning":"동맹국, 협력자; 지지하다"},{"chapter":"03 단원","word":"attend","meaning":"참석하다, 다니다, 주의를 기울이다, 돌보다, 수행하다"},{"chapter":"03 단원","word":"belong","meaning":"속하다, 소속감을 느끼다"},{"chapter":"03 단원","word":"concentrate","meaning":"집중하다, 모으다, 농축시키다"},{"chapter":"03 단원","word":"encircle","meaning":"둘러싸다"},{"chapter":"03 단원","word":"flock","meaning":"무리, 떼; 모이다"},{"chapter":"03 단원","word":"herd","meaning":"떼, 무리"},{"chapter":"03 단원","word":"inflow","meaning":"유입"},{"chapter":"03 단원","word":"intersect","meaning":"교차하다, 가로지르다"},{"chapter":"03 단원","word":"overlap","meaning":"겹치다, 겹치게 하다; 겹침, 중복"},{"chapter":"03 단원","word":"school","meaning":"떼, 학파"},{"chapter":"03 단원","word":"synergistic","meaning":"공동의, 상승적인"},{"chapter":"03 단원","word":"troop","meaning":"병력, 군대"},{"chapter":"03 단원","word":"unify","meaning":"통합하다, 통일하다"},{"chapter":"03 단원","word":"socialization","meaning":"사회화"},{"chapter":"03 단원","word":"blend","meaning":"섞다; 혼합물"},{"chapter":"03 단원","word":"compatible","meaning":"양립 가능한"},{"chapter":"03 단원","word":"coordinate","meaning":"조정하다, 조율하다"},{"chapter":"03 단원","word":"correlate","meaning":"연관성이 있다"},{"chapter":"03 단원","word":"correspond","meaning":"일치하다, 해당하다, 서신을 주고받다"},{"chapter":"04 단원","word":"harmonize","meaning":"조화를 이루다, 화음을 넣다"},{"chapter":"04 단원","word":"match","meaning":"어울리다, 일치하다; 경기, 잘 어울리는 것"},{"chapter":"04 단원","word":"mingle","meaning":"섞다"},{"chapter":"04 단원","word":"parallel","meaning":"~와 유사하다; 평행한"},{"chapter":"04 단원","word":"reconcile","meaning":"화해시키다, 받아들이다"},{"chapter":"04 단원","word":"suit","meaning":"잘 맞다, 잘 어울리다; 정장, 고소"},{"chapter":"04 단원","word":"synchronize","meaning":"동시에 발생하다"},{"chapter":"04 단원","word":"coexist","meaning":"공존하다"},{"chapter":"04 단원","word":"companion","meaning":"동반자, 친구"},{"chapter":"04 단원","word":"contextualize","meaning":"맥락과 관련짓다"},{"chapter":"04 단원","word":"intimate","meaning":"친밀한, 사적인"},{"chapter":"04 단원","word":"kinship","meaning":"친족(관계), 연대감"},{"chapter":"04 단원","word":"numeric","meaning":"수와 관련된"},{"chapter":"04 단원","word":"relate","meaning":"관련시키다, 이야기하다"},{"chapter":"04 단원","word":"junction","meaning":"교차로"},{"chapter":"04 단원","word":"accelerate","meaning":"가속하다"},{"chapter":"04 단원","word":"amplify","meaning":"증폭시키다"},{"chapter":"04 단원","word":"automate","meaning":"자동화하다"},{"chapter":"04 단원","word":"boost","meaning":"북돋우다"},{"chapter":"04 단원","word":"breed","meaning":"낳다; 품종"},{"chapter":"04 단원","word":"come up with","meaning":"~을 생각하다"},{"chapter":"04 단원","word":"cultivate","meaning":"기르다, 재배하다, 구축하다"},{"chapter":"04 단원","word":"develop","meaning":"점차 발달하다, 개발하다, 사진으로 인화하다"},{"chapter":"04 단원","word":"diversify","meaning":"다각화하다, 다양화시키다"},{"chapter":"04 단원","word":"elevate","meaning":"승격시키다"},{"chapter":"04 단원","word":"enlarge","meaning":"확대하다"},{"chapter":"04 단원","word":"escalate","meaning":"상승하다, 악화시키다"},{"chapter":"04 단원","word":"exaggerate","meaning":"과장하다"},{"chapter":"04 단원","word":"expand","meaning":"팽창하다, 확장하다, 부연하다"},{"chapter":"04 단원","word":"extend","meaning":"확장하다, 뻗다"},{"chapter":"04 단원","word":"gradual","meaning":"점진적인"},{"chapter":"04 단원","word":"magnify","meaning":"확대하다, 과장하다"},{"chapter":"04 단원","word":"maximize","meaning":"극대화하다, 최대한 활용하다"},{"chapter":"04 단원","word":"multiply","meaning":"늘리다"},{"chapter":"04 단원","word":"nurture","meaning":"양육; 양육하다"},{"chapter":"04 단원","word":"prolong","meaning":"연장시키다"},{"chapter":"04 단원","word":"promote","meaning":"촉진하다, 홍보하다, 승진시키다"},{"chapter":"04 단원","word":"soar","meaning":"급증하다, 날아오르다"},{"chapter":"04 단원","word":"surge","meaning":"급증하다, 밀려들다; 급증, 치밀어 오름"},{"chapter":"04 단원","word":"swell","meaning":"부풀어 오르다"},{"chapter":"05 단원","word":"vary","meaning":"다양하다, 달라지다"},{"chapter":"05 단원","word":"abound","meaning":"아주 많다, 풍부하다"},{"chapter":"05 단원","word":"ascend","meaning":"오르다, 올라가다"},{"chapter":"05 단원","word":"broaden","meaning":"넓어지다, 넓히다"},{"chapter":"05 단원","word":"incremental","meaning":"서서히 증가하는"},{"chapter":"05 단원","word":"leap","meaning":"뛰어오르다, 급증하다"},{"chapter":"05 단원","word":"overstate","meaning":"과장하다"},{"chapter":"05 단원","word":"raise","meaning":"들어 올리다, 올리다, 키우다"},{"chapter":"05 단원","word":"additional","meaning":"추가적인"},{"chapter":"05 단원","word":"mounting","meaning":"점차 증가하는"},{"chapter":"05 단원","word":"biodiversity","meaning":"생물의 다양성"},{"chapter":"05 단원","word":"exponential","meaning":"기하급수적인"},{"chapter":"05 단원","word":"consolidate","meaning":"강화하다, 통합하다"},{"chapter":"05 단원","word":"enhance","meaning":"높이다"},{"chapter":"05 단원","word":"fortify","meaning":"지켜내다, 기운을 돋우다, 첨가하다"},{"chapter":"05 단원","word":"intensify","meaning":"강화하다"},{"chapter":"05 단원","word":"reinforce","meaning":"강화하다"},{"chapter":"05 단원","word":"strengthen","meaning":"강화하다"},{"chapter":"05 단원","word":"armed","meaning":"무장한"},{"chapter":"05 단원","word":"complex","meaning":"복잡한; 복합 건물, 콤플렉스"},{"chapter":"05 단원","word":"complicate","meaning":"복잡하게 만들다"},{"chapter":"05 단원","word":"pave","meaning":"(길을) 포장하다"},{"chapter":"05 단원","word":"sharpen","meaning":"날카롭게 하다, 갈고 닦다"},{"chapter":"05 단원","word":"alleviate","meaning":"완화하다"},{"chapter":"05 단원","word":"contract","meaning":"계약; 계약하다, 수축하다, (병에) 걸리다"},{"chapter":"05 단원","word":"diminish","meaning":"줄어들다"},{"chapter":"05 단원","word":"dwindle","meaning":"점점 줄어들다"},{"chapter":"05 단원","word":"ease","meaning":"완화하다, 완화되다; 쉬움"},{"chapter":"05 단원","word":"lessen","meaning":"줄이다"},{"chapter":"05 단원","word":"mitigate","meaning":"완화시키다"},{"chapter":"05 단원","word":"recede","meaning":"멀어지다, 떨어지다"},{"chapter":"05 단원","word":"relieve","meaning":"완화하다, 교체하다"},{"chapter":"05 단원","word":"shrink","meaning":"줄어들다, 움츠러들다"},{"chapter":"05 단원","word":"soothe","meaning":"달래다, 완화시키다"},{"chapter":"05 단원","word":"stabilize","meaning":"안정시키다"},{"chapter":"05 단원","word":"subside","meaning":"가라앉다, 내려앉다"},{"chapter":"05 단원","word":"wane","meaning":"시들해지다"},{"chapter":"05 단원","word":"concise","meaning":"간결한, 축약된"},{"chapter":"05 단원","word":"dim","meaning":"어둑한; 약해지다"},{"chapter":"05 단원","word":"fragment","meaning":"조각"},{"chapter":"06 단원","word":"grind","meaning":"갈다, 생산하다"},{"chapter":"06 단원","word":"immerse","meaning":"담그다, 몰두하게 하다"},{"chapter":"06 단원","word":"shatter","meaning":"산산이 부서지다"},{"chapter":"06 단원","word":"compromise","meaning":"타협; 타협하다, 양보하다, 위태롭게 하다"},{"chapter":"06 단원","word":"descend","meaning":"내려오다, 경사지다"},{"chapter":"06 단원","word":"fade","meaning":"희미해지다"},{"chapter":"06 단원","word":"fatigue","meaning":"피로"},{"chapter":"06 단원","word":"mute","meaning":"약화시키다, 소리를 줄이다; 말 없는"},{"chapter":"06 단원","word":"temper","meaning":"누그러뜨리다; 성질, 기분"},{"chapter":"06 단원","word":"undermine","meaning":"약화시키다, 기반을 손상시키다"},{"chapter":"06 단원","word":"undervalue","meaning":"과소평가하다"},{"chapter":"06 단원","word":"wither","meaning":"시들다, 약해지다"},{"chapter":"06 단원","word":"dull","meaning":"따분한, 흐릿한, 칙칙한; 둔해지다, 약해지다"},{"chapter":"06 단원","word":"faint","meaning":"희미한, 어렴풋한; 기절하다"},{"chapter":"06 단원","word":"monotonous","meaning":"단조로운"},{"chapter":"06 단원","word":"mundane","meaning":"재미없는, 일상적인, 세속적인"},{"chapter":"06 단원","word":"waver","meaning":"약해지다"},{"chapter":"06 단원","word":"wear down","meaning":"마모되다, 마모시키다"},{"chapter":"06 단원","word":"abolish","meaning":"폐지하다"},{"chapter":"06 단원","word":"deadly","meaning":"치명적인"},{"chapter":"06 단원","word":"destroy","meaning":"파괴하다"},{"chapter":"06 단원","word":"dissolve","meaning":"용해시키다, 사라지다"},{"chapter":"06 단원","word":"drown","meaning":"익사하다"},{"chapter":"06 단원","word":"eliminate","meaning":"제거하다"},{"chapter":"06 단원","word":"evaporate","meaning":"증발하다"},{"chapter":"06 단원","word":"expel","meaning":"퇴학시키다"},{"chapter":"06 단원","word":"extinct","meaning":"멸종된"},{"chapter":"06 단원","word":"extinguish","meaning":"끄다, 없애다"},{"chapter":"06 단원","word":"flee","meaning":"도망가다"},{"chapter":"06 단원","word":"omit","meaning":"생략하다"},{"chapter":"06 단원","word":"perish","meaning":"소멸되다"},{"chapter":"06 단원","word":"put aside","meaning":"따로 떼어 놓다"},{"chapter":"06 단원","word":"rid","meaning":"없애다, 제거하다 (get rid of)"},{"chapter":"06 단원","word":"transient","meaning":"일시적인"},{"chapter":"06 단원","word":"vanish","meaning":"사라지다"},{"chapter":"06 단원","word":"banish","meaning":"추방하다, 제거하다"},{"chapter":"06 단원","word":"collapse","meaning":"붕괴; 붕괴하다"},{"chapter":"06 단원","word":"doom","meaning":"죽음, 파멸; 불행한 운명을 맞게 하다"},{"chapter":"06 단원","word":"prune","meaning":"치다, 잘라내다"},{"chapter":"06 단원","word":"subtract","meaning":"빼다"},{"chapter":"07 단원","word":"wipe","meaning":"닦다; 없애다 (wipe out)"},{"chapter":"07 단원","word":"bury","meaning":"숨기다, 매장하다"},{"chapter":"07 단원","word":"conceal","meaning":"감추다, 내색하지 않다"},{"chapter":"07 단원","word":"disguise","meaning":"변장하다, 숨기다; 변장"},{"chapter":"07 단원","word":"endanger","meaning":"위험에 빠뜨리다"},{"chapter":"07 단원","word":"blind","meaning":"눈이 먼, 맹목적인; 눈이 멀게 만들다"},{"chapter":"07 단원","word":"camouflage","meaning":"위장하다, 감추다; 위장"},{"chapter":"07 단원","word":"contagious","meaning":"전염성이 있는"},{"chapter":"07 단원","word":"customary","meaning":"통상적인"},{"chapter":"07 단원","word":"detract","meaning":"떨어뜨리다, (주의를) 딴 데로 돌리다"},{"chapter":"07 단원","word":"diffuse","meaning":"확산되다"},{"chapter":"07 단원","word":"disperse","meaning":"해산하다"},{"chapter":"07 단원","word":"distract","meaning":"집중이 안 되게 하다"},{"chapter":"07 단원","word":"go along with","meaning":"~에 동조하다"},{"chapter":"07 단원","word":"interval","meaning":"(시간 또는 공간) 간격"},{"chapter":"07 단원","word":"pervade","meaning":"만연하다"},{"chapter":"07 단원","word":"plague","meaning":"괴롭히다; 전염병"},{"chapter":"07 단원","word":"prevail","meaning":"만연하다, 팽배하다, 이기다"},{"chapter":"07 단원","word":"prevalent","meaning":"일반적인"},{"chapter":"07 단원","word":"propagate","meaning":"전파하다, 번식시키다"},{"chapter":"07 단원","word":"resonate","meaning":"울려 퍼지다, 지속적으로 영향을 미치다"},{"chapter":"07 단원","word":"scatter","meaning":"흩뿌리다, 흩어지다"},{"chapter":"07 단원","word":"ubiquitous","meaning":"어디에나 있는"},{"chapter":"07 단원","word":"universal","meaning":"일반적인, 보편적인"},{"chapter":"07 단원","word":"air","meaning":"공기, 대기, 방송; 환기하다, 방송하다"},{"chapter":"07 단원","word":"general","meaning":"일반적인, 보통의, 종합적인, 전신의, 전체의; (직급) 총, 장(관)"},{"chapter":"07 단원","word":"infuse","meaning":"불어넣다, 스며들게 하다, 영향을 미치다, 우려내다"},{"chapter":"07 단원","word":"invasive","meaning":"급속히 퍼지는"},{"chapter":"07 단원","word":"overall","meaning":"종합적인, 전반적인"},{"chapter":"07 단원","word":"disseminate","meaning":"퍼뜨리다, 전파하다"},{"chapter":"07 단원","word":"popular","meaning":"대중적인"},{"chapter":"07 단원","word":"randomness","meaning":"무작위성"},{"chapter":"07 단원","word":"activate","meaning":"활성화시키다"},{"chapter":"07 단원","word":"conduct","meaning":"수행하다, 지휘하다, 전도하다"},{"chapter":"07 단원","word":"execute","meaning":"처형하다, 실행하다"},{"chapter":"07 단원","word":"function","meaning":"기능; 기능하다"},{"chapter":"07 단원","word":"initiate","meaning":"시작하다"},{"chapter":"07 단원","word":"operate","meaning":"작동되다, 운영하다, 수술하다"},{"chapter":"07 단원","word":"perform","meaning":"수행하다, 연주[공연]하다"},{"chapter":"07 단원","word":"practice","meaning":"실행, 습관, 연습"},{"chapter":"08 단원","word":"resume","meaning":"재개하다"},{"chapter":"08 단원","word":"take on","meaning":"맡다, (특정한 모습 등을) 취하다"},{"chapter":"08 단원","word":"trigger","meaning":"방아쇠; 촉발시키다"},{"chapter":"08 단원","word":"undertake","meaning":"수행하다, 동의하다"},{"chapter":"08 단원","word":"embark","meaning":"승선하다 (embark on: 착수하다, 시작하다)"},{"chapter":"08 단원","word":"install","meaning":"설치하다, 자리에 앉게 하다, 자리에 두다"},{"chapter":"08 단원","word":"mount","meaning":"시작하다, 증가하다, 올라타다"},{"chapter":"08 단원","word":"progress","meaning":"진행하다, 나아가다; 전진, 진척, 진행"},{"chapter":"08 단원","word":"renew","meaning":"재개하다, 갱신하다"},{"chapter":"08 단원","word":"go about","meaning":"~을 시작하다"},{"chapter":"08 단원","word":"act","meaning":"행동하다, 연기하다, 영향을 미치다; 행동, 법률"},{"chapter":"08 단원","word":"attempt","meaning":"시도; 시도하다, 애써서 해보다"},{"chapter":"08 단원","word":"avenue","meaning":"거리, (나아갈) 길, 방안"},{"chapter":"08 단원","word":"dare","meaning":"감히 ~하다, ~할 용기가 있다"},{"chapter":"08 단원","word":"via","meaning":"경유하여, 통하여"},{"chapter":"08 단원","word":"voluntary","meaning":"자발적인, 임의의, 자원 봉사로 하는"},{"chapter":"08 단원","word":"behave","meaning":"처신하다, 행동하다"},{"chapter":"08 단원","word":"rotate","meaning":"회전하다, 교대로 하다"},{"chapter":"08 단원","word":"sneak","meaning":"몰래 다가가다"},{"chapter":"08 단원","word":"splash","meaning":"철벅거리다, 끼얹다, 튀기다"},{"chapter":"08 단원","word":"sway","meaning":"흔들리다; 흔들림, 장악, 지배"},{"chapter":"08 단원","word":"stride","meaning":"보폭"},{"chapter":"08 단원","word":"coherent","meaning":"일관성 있는"},{"chapter":"08 단원","word":"commute","meaning":"통근하다; 통근"},{"chapter":"08 단원","word":"comply","meaning":"준수하다"},{"chapter":"08 단원","word":"constant","meaning":"불변하는 것, 상수; 지속적인"},{"chapter":"08 단원","word":"continue","meaning":"계속되다, 재개하다"},{"chapter":"08 단원","word":"durable","meaning":"내구성이 있는"},{"chapter":"08 단원","word":"endeavor","meaning":"노력; 노력하다"},{"chapter":"08 단원","word":"eternal","meaning":"영원한"},{"chapter":"08 단원","word":"hold","meaning":"잡다, 지속되다, 개최하다, 생각하다"},{"chapter":"08 단원","word":"invariable","meaning":"변함없는"},{"chapter":"08 단원","word":"maintain","meaning":"유지하다, 주장하다"},{"chapter":"08 단원","word":"persist","meaning":"지속하다, 끈질기게 계속되다"},{"chapter":"08 단원","word":"proceed","meaning":"진행하다, 나아가다"},{"chapter":"08 단원","word":"remain","meaning":"유지하다, 남아 있다"},{"chapter":"08 단원","word":"retain","meaning":"보유하다, 유지하다"},{"chapter":"08 단원","word":"sustain","meaning":"지탱시키다, 계속시키다"},{"chapter":"08 단원","word":"uphold","meaning":"유지시키다, 인정하다"},{"chapter":"08 단원","word":"chronic","meaning":"만성적인"},{"chapter":"09 단원","word":"habitual","meaning":"늘 하는, 습관적인"},{"chapter":"09 단원","word":"stand","meaning":"서다, 유효하다, 입장에 있다, 참다, 견디다"},{"chapter":"09 단원","word":"footstep","meaning":"발자취"},{"chapter":"09 단원","word":"route","meaning":"경로"},{"chapter":"09 단원","word":"stability","meaning":"안정"},{"chapter":"09 단원","word":"path","meaning":"경로, 길"},{"chapter":"09 단원","word":"ongoing","meaning":"지속적인"},{"chapter":"09 단원","word":"invariant","meaning":"변함없는"},{"chapter":"09 단원","word":"insistent","meaning":"고집하는"},{"chapter":"09 단원","word":"enduring","meaning":"오래가는"},{"chapter":"09 단원","word":"bear","meaning":"지탱하다, 견디다, 낳다, 지니다"},{"chapter":"09 단원","word":"endure","meaning":"견디다, 오래가다"},{"chapter":"09 단원","word":"persevere","meaning":"인내하다, 버티다"},{"chapter":"09 단원","word":"refrain","meaning":"삼가다; 자주 반복되는 말, 불평"},{"chapter":"09 단원","word":"tolerate","meaning":"용인하다, 참다"},{"chapter":"09 단원","word":"undergo","meaning":"겪다"},{"chapter":"09 단원","word":"withstand","meaning":"견뎌내다"},{"chapter":"09 단원","word":"equalize","meaning":"평등하게 하다"},{"chapter":"09 단원","word":"equitable","meaning":"공평한"},{"chapter":"09 단원","word":"fair","meaning":"공평한; 박람회"},{"chapter":"09 단원","word":"impartial","meaning":"비편향적인"},{"chapter":"09 단원","word":"legitimate","meaning":"정당한, 적법한"},{"chapter":"09 단원","word":"equivalent","meaning":"동등한; 대응하는 것, 등가물"},{"chapter":"09 단원","word":"justice","meaning":"공명정대, 공정성, 사법, 재판"},{"chapter":"09 단원","word":"proper","meaning":"적절한, 올바른, 정당한"},{"chapter":"09 단원","word":"neutral","meaning":"중립적인, 감정을 자제하는"},{"chapter":"09 단원","word":"equality","meaning":"평등"},{"chapter":"09 단원","word":"righteous","meaning":"옳은"},{"chapter":"09 단원","word":"abnormal","meaning":"비정상적인"},{"chapter":"09 단원","word":"discriminate","meaning":"식별하다, 차별하다"},{"chapter":"09 단원","word":"incline","meaning":"~쪽으로 기울다, 기울이다 (be inclined to: 경향이 있다)"},{"chapter":"09 단원","word":"irrelevant","meaning":"부적절한"},{"chapter":"09 단원","word":"lean","meaning":"기울이다, ~에 기대다; 호리호리한, 침체된"},{"chapter":"09 단원","word":"prejudice","meaning":"편견; 편견을 갖게 하다"},{"chapter":"09 단원","word":"prefer","meaning":"선호하다"},{"chapter":"09 단원","word":"recline","meaning":"비스듬히 기대다"},{"chapter":"09 단원","word":"stereotype","meaning":"고정관념; 정형화하다"},{"chapter":"09 단원","word":"stumble","meaning":"발이 걸리다"},{"chapter":"09 단원","word":"tilt","meaning":"젖혀지다; 기울임"},{"chapter":"09 단원","word":"asymmetry","meaning":"불균형, 비대칭"},{"chapter":"10 단원","word":"bias","meaning":"편견, 편향"},{"chapter":"10 단원","word":"unjust","meaning":"부당한, 불공평한"},{"chapter":"10 단원","word":"atypical","meaning":"이례적인"},{"chapter":"10 단원","word":"distant","meaning":"멀리 떨어진, (~와) 동떨어진(다른)"},{"chapter":"10 단원","word":"erroneous","meaning":"잘못된"},{"chapter":"10 단원","word":"fallacy","meaning":"오류"},{"chapter":"10 단원","word":"uncontrollable","meaning":"통제 불가능한"},{"chapter":"10 단원","word":"mistake","meaning":"오해하다; 실수"},{"chapter":"10 단원","word":"access","meaning":"접근하다, 접속하다; 입장"},{"chapter":"10 단원","word":"adhere","meaning":"들러붙다 (adhere to: 고수하다)"},{"chapter":"10 단원","word":"approach","meaning":"다가가다, 접근하다; 접근"},{"chapter":"10 단원","word":"approximate","meaning":"대략적인; 비슷하다"},{"chapter":"10 단원","word":"desperate","meaning":"절망적인, 간절히 원하는"},{"chapter":"10 단원","word":"harness","meaning":"벨트; 이용하다"},{"chapter":"10 단원","word":"navigate","meaning":"길을 찾다, 항해하다"},{"chapter":"10 단원","word":"utilize","meaning":"활용하다, 이용하다"},{"chapter":"10 단원","word":"chase","meaning":"뒤쫓다, 추격하다; 추적, 추격"},{"chapter":"10 단원","word":"adjacent","meaning":"인접한"},{"chapter":"10 단원","word":"accomplish","meaning":"완수하다"},{"chapter":"10 단원","word":"achieve","meaning":"달성하다"},{"chapter":"10 단원","word":"complete","meaning":"완료하다, 완전하게 만들다; 완벽한, 완전한"},{"chapter":"10 단원","word":"content","meaning":"만족시키다; 내용, 목차(contents)"},{"chapter":"10 단원","word":"effective","meaning":"효과적인"},{"chapter":"10 단원","word":"fulfill","meaning":"달성하다, 수행하다"},{"chapter":"10 단원","word":"gratify","meaning":"기쁘게 하다, 충족시키다"},{"chapter":"10 단원","word":"impact","meaning":"영향, 충돌"},{"chapter":"10 단원","word":"make it","meaning":"성공하다, 시간 맞춰 가다"},{"chapter":"10 단원","word":"overtake","meaning":"따라잡다, 닥치다"},{"chapter":"10 단원","word":"satisfy","meaning":"만족시키다"},{"chapter":"10 단원","word":"cater to","meaning":"충족시키다, 구미에 맞추다"},{"chapter":"10 단원","word":"manage","meaning":"해내다, 관리하다, 이용하다, 운영하다, 다루다"},{"chapter":"10 단원","word":"sate","meaning":"(욕구를) 채우다"},{"chapter":"10 단원","word":"suffice","meaning":"충분하다"},{"chapter":"10 단원","word":"summit","meaning":"정상, 정점"},{"chapter":"10 단원","word":"triumph","meaning":"승리를 거두다; 업적, 승리"},{"chapter":"10 단원","word":"ultimate","meaning":"궁극적인, 최고의, 근본적인"},{"chapter":"10 단원","word":"successful","meaning":"성공을 이룬"},{"chapter":"10 단원","word":"strategic","meaning":"전략적인"},{"chapter":"10 단원","word":"opportunity","meaning":"기회"},{"chapter":"10 단원","word":"willingness","meaning":"의지"},{"chapter":"11 단원","word":"glorious","meaning":"영광스러운"},{"chapter":"11 단원","word":"acquisition","meaning":"습득"},{"chapter":"11 단원","word":"seek out","meaning":"~을 찾아내다"},{"chapter":"11 단원","word":"stature","meaning":"위상"},{"chapter":"11 단원","word":"implementation","meaning":"실행"},{"chapter":"11 단원","word":"accord","meaning":"부여하다, 부합하다; 합의"},{"chapter":"11 단원","word":"address","meaning":"다루다, 말하다; 주소"},{"chapter":"11 단원","word":"consensus","meaning":"합의, 의견 일치"},{"chapter":"11 단원","word":"decode","meaning":"해독하다"},{"chapter":"11 단원","word":"mediate","meaning":"중재하다"},{"chapter":"11 단원","word":"mend","meaning":"수리하다, 개선시키다"},{"chapter":"11 단원","word":"resolve","meaning":"해결하다, 결심하다; 결심"},{"chapter":"11 단원","word":"settle","meaning":"합의를 보다, 정산하다, 정착하다"},{"chapter":"11 단원","word":"appropriate","meaning":"적절한, 적합한; 도용하다, 책정하다, 승인하다"},{"chapter":"11 단원","word":"cease","meaning":"중단되다"},{"chapter":"11 단원","word":"deplete","meaning":"고갈시키다"},{"chapter":"11 단원","word":"dissipate","meaning":"없애다, 낭비하다"},{"chapter":"11 단원","word":"drain","meaning":"물을 빼다, 지치게 하다; 배수구"},{"chapter":"11 단원","word":"exhaust","meaning":"기진맥진하게 만들다, 고갈시키다; 배기가스"},{"chapter":"11 단원","word":"expire","meaning":"만료되다"},{"chapter":"11 단원","word":"halt","meaning":"멈추다; 중단"},{"chapter":"11 단원","word":"offset","meaning":"상쇄하다"},{"chapter":"11 단원","word":"retire","meaning":"은퇴하다, 물러나다"},{"chapter":"11 단원","word":"terminate","meaning":"끝내다, 종결하다"},{"chapter":"11 단원","word":"wreck","meaning":"파괴하다; 난파선"},{"chapter":"11 단원","word":"depart","meaning":"떠나다, 이탈하다"},{"chapter":"11 단원","word":"deviate","meaning":"벗어나다"},{"chapter":"11 단원","word":"diverge","meaning":"갈라지다, 벗어나다"},{"chapter":"11 단원","word":"evacuate","meaning":"대피시키다"},{"chapter":"11 단원","word":"liberate","meaning":"해방시키다"},{"chapter":"11 단원","word":"outweigh","meaning":"능가하다"},{"chapter":"11 단원","word":"peculiar","meaning":"이상한, 고유한"},{"chapter":"11 단원","word":"remote","meaning":"멀리 떨어진, 원격의"},{"chapter":"11 단원","word":"step in","meaning":"개입하다"},{"chapter":"11 단원","word":"undue","meaning":"지나친"},{"chapter":"11 단원","word":"vacate","meaning":"비우다, 지역을 떠나다"},{"chapter":"11 단원","word":"beat","meaning":"이기다, (장단을) 맞추다, 때리다, 고치다"},{"chapter":"11 단원","word":"overcome","meaning":"극복하다, 이기다"},{"chapter":"11 단원","word":"surmount","meaning":"극복하다"},{"chapter":"11 단원","word":"curative","meaning":"치유력이 있는"},{"chapter":"12 단원","word":"abuse","meaning":"남용; 남용하다, 학대하다"},{"chapter":"12 단원","word":"exceed","meaning":"초과하다, 능가하다"},{"chapter":"12 단원","word":"overestimate","meaning":"과대평가하다; 과대평가"},{"chapter":"12 단원","word":"overrun","meaning":"가득 차다, 초과하다"},{"chapter":"12 단원","word":"blast","meaning":"폭발, 강한 바람"},{"chapter":"12 단원","word":"burst","meaning":"터지다, 터뜨리다, 파열하다"},{"chapter":"12 단원","word":"explode","meaning":"폭발하다"},{"chapter":"12 단원","word":"outburst","meaning":"(감정의) 폭발, 분출, 급격한 증가"},{"chapter":"12 단원","word":"interfere","meaning":"방해하다"},{"chapter":"12 단원","word":"intervene","meaning":"개입하다"},{"chapter":"12 단원","word":"intrude","meaning":"침범하다"},{"chapter":"12 단원","word":"invade","meaning":"침략하다, 침범하다"},{"chapter":"12 단원","word":"penetrate","meaning":"관통하다"},{"chapter":"12 단원","word":"advance","meaning":"진보시키다, 나아가다; 진보, 발전"},{"chapter":"12 단원","word":"complement","meaning":"보완하다; 보완물, 전치 수"},{"chapter":"12 단원","word":"compliment","meaning":"칭찬하다, 경의를 표하다; 찬사"},{"chapter":"12 단원","word":"encourage","meaning":"용기를 북돋우다"},{"chapter":"12 단원","word":"evolve","meaning":"발달하다"},{"chapter":"12 단원","word":"facilitate","meaning":"용이하게 하다"},{"chapter":"12 단원","word":"foster","meaning":"발전시키다, 양육하다"},{"chapter":"12 단원","word":"illuminate","meaning":"비추다, 확실히 설명하다"},{"chapter":"12 단원","word":"improve","meaning":"개선하다"},{"chapter":"12 단원","word":"innovate","meaning":"혁신하다"},{"chapter":"12 단원","word":"lighten","meaning":"가볍게 하다, 밝게 하다"},{"chapter":"12 단원","word":"mature","meaning":"성숙한; 발달하다"},{"chapter":"12 단원","word":"nourish","meaning":"영양분을 공급하다, 키우다"},{"chapter":"12 단원","word":"optimize","meaning":"최적화하다"},{"chapter":"12 단원","word":"prosper","meaning":"번영하다"},{"chapter":"12 단원","word":"refine","meaning":"정제하다, 개선하다"},{"chapter":"12 단원","word":"rehabilitate","meaning":"재활[치료]을 하다, 명예를 회복시키다, 복구시키다"},{"chapter":"12 단원","word":"resilience","meaning":"회복력, 탄성"},{"chapter":"12 단원","word":"revive","meaning":"되살리다"},{"chapter":"12 단원","word":"supplement","meaning":"보충; 보완"},{"chapter":"12 단원","word":"thrive","meaning":"번창하다"},{"chapter":"12 단원","word":"trim","meaning":"다듬다, 정돈하다; 정도, 정식"},{"chapter":"12 단원","word":"vitalize","meaning":"활력을 불어넣다"},{"chapter":"12 단원","word":"embellish","meaning":"장식하다, 꾸미다, 윤색하다"},{"chapter":"12 단원","word":"enrich","meaning":"질을 높이다, 풍부하게 하다"},{"chapter":"12 단원","word":"flourish","meaning":"번창하다, 번성하다"},{"chapter":"12 단원","word":"polish","meaning":"(윤이 나도록) 닦다, 다듬다; 광택(제)"},{"chapter":"13 단원","word":"renovate","meaning":"개조하다, 보수하다"},{"chapter":"13 단원","word":"restore","meaning":"회복시키다, 복원하다, 복구하다"},{"chapter":"13 단원","word":"excel","meaning":"뛰어나다"},{"chapter":"13 단원","word":"expert","meaning":"전문가; 숙련된"},{"chapter":"13 단원","word":"extraordinary","meaning":"보통이 아닌"},{"chapter":"13 단원","word":"novel","meaning":"새로운; 소설"},{"chapter":"13 단원","word":"outdo","meaning":"능가하다"},{"chapter":"13 단원","word":"outstand","meaning":"눈에 띄다"},{"chapter":"13 단원","word":"potent","meaning":"강력한"},{"chapter":"13 단원","word":"sophisticated","meaning":"세련된"},{"chapter":"13 단원","word":"surpass","meaning":"능가하다"},{"chapter":"13 단원","word":"transcend","meaning":"초월하다"},{"chapter":"13 단원","word":"fertilize","meaning":"비옥하게 하다, 수정시키다"},{"chapter":"13 단원","word":"advantage","meaning":"이점, 장점"},{"chapter":"13 단원","word":"breakthrough","meaning":"돌파구, 획기적인 발전"},{"chapter":"13 단원","word":"gifted","meaning":"재능이 있는"},{"chapter":"13 단원","word":"merit","meaning":"가치"},{"chapter":"13 단원","word":"noble","meaning":"고결한, 고귀한, 웅장한"},{"chapter":"13 단원","word":"outstrip","meaning":"앞지르다, 능가하다"},{"chapter":"13 단원","word":"pay off","meaning":"성공하다, 청산하다, 다 갚다"},{"chapter":"13 단원","word":"prestige","meaning":"위신, 명성"},{"chapter":"13 단원","word":"worthwhile","meaning":"가치 있는"},{"chapter":"13 단원","word":"cutting-edge","meaning":"최신의"},{"chapter":"13 단원","word":"dominant","meaning":"지배적인"},{"chapter":"13 단원","word":"unparalleled","meaning":"비할 데 없는"},{"chapter":"13 단원","word":"unprecedented","meaning":"전례 없는"},{"chapter":"13 단원","word":"unrivaled","meaning":"상대가 없는"},{"chapter":"13 단원","word":"utmost","meaning":"최대한의"},{"chapter":"13 단원","word":"eventual","meaning":"최종의"},{"chapter":"13 단원","word":"mastery","meaning":"숙달, 통달"},{"chapter":"13 단원","word":"accommodate","meaning":"수용하다"},{"chapter":"13 단원","word":"append","meaning":"첨부하다"},{"chapter":"13 단원","word":"arrange","meaning":"정하다, 준비하다"},{"chapter":"13 단원","word":"deploy","meaning":"배치하다, 활용하다"},{"chapter":"13 단원","word":"dispose","meaning":"배치하다, 경향을 갖게 하다 (dispose of: 없애다)"},{"chapter":"13 단원","word":"inhabit","meaning":"서식하다"},{"chapter":"13 단원","word":"inherit","meaning":"상속받다, (자질 등을) 물려받다"},{"chapter":"13 단원","word":"refuge","meaning":"피난(처)"},{"chapter":"13 단원","word":"reside","meaning":"거주하다"},{"chapter":"13 단원","word":"secure","meaning":"얻어내다, 보호하다; 안정적인"},{"chapter":"14 단원","word":"set","meaning":"놓다, 맞추다, (해, 달이) 지다"},{"chapter":"14 단원","word":"niche","meaning":"아주 편한 자리"},{"chapter":"14 단원","word":"connotation","meaning":"함축된 의미"},{"chapter":"14 단원","word":"embed","meaning":"새겨 넣다"},{"chapter":"14 단원","word":"embrace","meaning":"포용하다, 받아들이다"},{"chapter":"14 단원","word":"inscribe","meaning":"새기다"},{"chapter":"14 단원","word":"instinct","meaning":"본능, 직관"},{"chapter":"14 단원","word":"intrinsic","meaning":"본질적인"},{"chapter":"14 단원","word":"introspection","meaning":"자기 성찰"},{"chapter":"14 단원","word":"radical","meaning":"근본적인, 급진적인"},{"chapter":"14 단원","word":"spare","meaning":"여분의; 아끼다"},{"chapter":"14 단원","word":"encompass","meaning":"포함하다"},{"chapter":"14 단원","word":"fundamental","meaning":"근본적인, 본질적인, 핵심적인, 필수적인"},{"chapter":"14 단원","word":"harbor","meaning":"(계획, 생각 등을) 품다; 항구, 피난처, 은신처"},{"chapter":"14 단원","word":"innate","meaning":"타고난, 선천적인"},{"chapter":"14 단원","word":"indirect","meaning":"간접적인"},{"chapter":"14 단원","word":"freestanding","meaning":"독립되어 서 있는"},{"chapter":"14 단원","word":"interiorize","meaning":"내면화하다"},{"chapter":"14 단원","word":"house","meaning":"보관하다"},{"chapter":"14 단원","word":"livability","meaning":"거주 적합성"},{"chapter":"14 단원","word":"hesitate","meaning":"망설이다"},{"chapter":"14 단원","word":"paralyze","meaning":"마비시키다"},{"chapter":"14 단원","word":"reluctant","meaning":"꺼리는"},{"chapter":"14 단원","word":"stationary","meaning":"정지된"},{"chapter":"14 단원","word":"give in","meaning":"~에 항복하다, ~에 굴복하다"},{"chapter":"14 단원","word":"procrastinate","meaning":"미루다"},{"chapter":"14 단원","word":"ban","meaning":"금지하다; 금지"},{"chapter":"14 단원","word":"compress","meaning":"압축하다, 요약하다"},{"chapter":"14 단원","word":"confine","meaning":"제한시키다, 가두다"},{"chapter":"14 단원","word":"constrain","meaning":"억누르다, 포함하다"},{"chapter":"14 단원","word":"contain","meaning":"방어하다"},{"chapter":"14 단원","word":"defend","meaning":"방어하다"},{"chapter":"14 단원","word":"deter","meaning":"막다"},{"chapter":"14 단원","word":"filter","meaning":"거르다; 정화 장치"},{"chapter":"14 단원","word":"forbid","meaning":"금지하다"},{"chapter":"14 단원","word":"hamper","meaning":"방해하다"},{"chapter":"14 단원","word":"hinder","meaning":"저해하다"},{"chapter":"14 단원","word":"impede","meaning":"방해하다"},{"chapter":"14 단원","word":"interrupt","meaning":"중단시키다"},{"chapter":"14 단원","word":"obstacle","meaning":"장애물"},{"chapter":"15 단원","word":"obstruct","meaning":"방해하다"},{"chapter":"15 단원","word":"oppress","meaning":"탄압하다, 우울하게 만들다"},{"chapter":"15 단원","word":"overwhelm","meaning":"압도하다, 강한 감정이 들게 하다"},{"chapter":"15 단원","word":"regulate","meaning":"규제하다, 조절하다"},{"chapter":"15 단원","word":"repress","meaning":"억압하다"},{"chapter":"15 단원","word":"restrain","meaning":"저지하다, 억누르다"},{"chapter":"15 단원","word":"restrict","meaning":"제한하다"},{"chapter":"15 단원","word":"seize","meaning":"붙잡다"},{"chapter":"15 단원","word":"suppress","meaning":"진압하다, 억누르다"},{"chapter":"15 단원","word":"choke","meaning":"숨이 막히다; 막다, 망치다"},{"chapter":"15 단원","word":"inhibit","meaning":"억제하다, 못하게 하다"},{"chapter":"15 단원","word":"sanction","meaning":"제재; 허가"},{"chapter":"15 단원","word":"avoidance","meaning":"회피"},{"chapter":"15 단원","word":"restrictive","meaning":"제한적인"},{"chapter":"15 단원","word":"mistreatment","meaning":"학대"},{"chapter":"15 단원","word":"punctuate","meaning":"중단시키다"},{"chapter":"15 단원","word":"manipulation","meaning":"조작"},{"chapter":"15 단원","word":"localized","meaning":"국부적인"},{"chapter":"15 단원","word":"disempower","meaning":"권한을 박탈하다"},{"chapter":"15 단원","word":"colonize","meaning":"식민지로 만들다, ~에 살다"},{"chapter":"15 단원","word":"conform","meaning":"순응하다"},{"chapter":"15 단원","word":"conquer","meaning":"정복하다"},{"chapter":"15 단원","word":"dominate","meaning":"지배력을 행사하다, 두드러지다"},{"chapter":"15 단원","word":"govern","meaning":"통치하다, 지배하다"},{"chapter":"15 단원","word":"imperative","meaning":"필수적인"},{"chapter":"15 단원","word":"obey","meaning":"복종하다"},{"chapter":"15 단원","word":"premise","meaning":"전제"},{"chapter":"15 단원","word":"preoccupy","meaning":"뇌리를 사로잡다"},{"chapter":"15 단원","word":"prerequisite","meaning":"전제 조건"},{"chapter":"15 단원","word":"subordinate","meaning":"종속된, 부차적인; 부하"},{"chapter":"15 단원","word":"subset","meaning":"부분"},{"chapter":"15 단원","word":"succumb","meaning":"굴복하다"},{"chapter":"15 단원","word":"superior","meaning":"우월한; 상급자"},{"chapter":"15 단원","word":"surrender","meaning":"굴복하다, 포기하다; 항복"},{"chapter":"15 단원","word":"tame","meaning":"온순한; 길들이다"},{"chapter":"15 단원","word":"subject","meaning":"주제, 화제, 피실험자; 지배를 받는"},{"chapter":"15 단원","word":"taxation","meaning":"징세"},{"chapter":"15 단원","word":"cheat","meaning":"속이다; 사기꾼"},{"chapter":"15 단원","word":"deceive","meaning":"속이다"},{"chapter":"15 단원","word":"despise","meaning":"경멸하다"},{"chapter":"16 단원","word":"discount","meaning":"무시하다; 할인"},{"chapter":"16 단원","word":"dismiss","meaning":"묵살하다, 해고하다"},{"chapter":"16 단원","word":"distrust","meaning":"불신"},{"chapter":"16 단원","word":"fabricate","meaning":"날조하다, 제작하다"},{"chapter":"16 단원","word":"humble","meaning":"겸손한, 비천한; 겸손하게 만들다"},{"chapter":"16 단원","word":"humiliate","meaning":"굴욕감을 주다"},{"chapter":"16 단원","word":"overlook","meaning":"눈감아 주다; 간과하다"},{"chapter":"16 단원","word":"patronize","meaning":"깔보는 듯한 태도로 대하다, 애용하다, 후원하다"},{"chapter":"16 단원","word":"pretend","meaning":"~인 체하다"},{"chapter":"16 단원","word":"tease","meaning":"괴롭히다"},{"chapter":"16 단원","word":"trick","meaning":"속임수; 속이다; 속임수를 이용한"},{"chapter":"16 단원","word":"aggravate","meaning":"악화시키다"},{"chapter":"16 단원","word":"contaminate","meaning":"오염시키다, 악영향을 주다"},{"chapter":"16 단원","word":"corrupt","meaning":"부패하다, 손상시키다; 부정직한"},{"chapter":"16 단원","word":"cripple","meaning":"심하게 손상시키다"},{"chapter":"16 단원","word":"decompose","meaning":"분해하다"},{"chapter":"16 단원","word":"defeat","meaning":"패배시키다; 패배"},{"chapter":"16 단원","word":"degenerate","meaning":"퇴보하다; 퇴보한"},{"chapter":"16 단원","word":"degrade","meaning":"비하하다; 분해되다"},{"chapter":"16 단원","word":"deteriorate","meaning":"악화되다"},{"chapter":"16 단원","word":"detrimental","meaning":"해로운"},{"chapter":"16 단원","word":"devastate","meaning":"완전히 파괴하다"},{"chapter":"16 단원","word":"discourage","meaning":"막다, 좌절시키다"},{"chapter":"16 단원","word":"erode","meaning":"침식시키다, 약화되다"},{"chapter":"16 단원","word":"frustrate","meaning":"방해하다, 좌절감을 주다"},{"chapter":"16 단원","word":"hardship","meaning":"고난"},{"chapter":"16 단원","word":"impair","meaning":"약화시키다, 손상시키다"},{"chapter":"16 단원","word":"infect","meaning":"감염시키다, 오염시키다"},{"chapter":"16 단원","word":"jeopardize","meaning":"위태롭게 하다"},{"chapter":"16 단원","word":"mischief","meaning":"해, 나쁜 짓"},{"chapter":"16 단원","word":"offend","meaning":"기분을 상하게 하다, 범죄를 저지르다"},{"chapter":"16 단원","word":"risk","meaning":"위험을 무릅쓰다, 위태롭게 하다; 위험"},{"chapter":"16 단원","word":"spoil","meaning":"망치다, 상하다"},{"chapter":"16 단원","word":"worsen","meaning":"악화시키다"},{"chapter":"16 단원","word":"catastrophe","meaning":"참사, 재앙, 재해"},{"chapter":"16 단원","word":"counterproductive","meaning":"역효과를 낳는"},{"chapter":"16 단원","word":"curse","meaning":"욕, 악담, 저주; 욕을 하다, 저주를 내리다"},{"chapter":"16 단원","word":"displease","meaning":"불쾌하게 만들다"},{"chapter":"16 단원","word":"fatal","meaning":"치명적인, 숙명의"},{"chapter":"16 단원","word":"hazard","meaning":"위험"},{"chapter":"17 단원","word":"impoverish","meaning":"빈곤하게 하다, (질을) 저하시키다"},{"chapter":"17 단원","word":"miserable","meaning":"비참한, 비참하게 만드는"},{"chapter":"17 단원","word":"pollute","meaning":"오염시키다"},{"chapter":"17 단원","word":"regress","meaning":"퇴행하다, 회귀하다"},{"chapter":"17 단원","word":"side effect","meaning":"부작용"},{"chapter":"17 단원","word":"weakness","meaning":"약점"},{"chapter":"17 단원","word":"ignorance","meaning":"무지"},{"chapter":"17 단원","word":"inexperienced","meaning":"경험이 부족한"},{"chapter":"17 단원","word":"mistakenly","meaning":"잘못(하여)"},{"chapter":"17 단원","word":"misleading","meaning":"잘못된"},{"chapter":"17 단원","word":"absence","meaning":"결석, 결핍"},{"chapter":"17 단원","word":"defect","meaning":"결함; 버리다"},{"chapter":"17 단원","word":"deficient","meaning":"부족한"},{"chapter":"17 단원","word":"flaw","meaning":"결함"},{"chapter":"17 단원","word":"fruitless","meaning":"결실 없는"},{"chapter":"17 단원","word":"immature","meaning":"미숙한"},{"chapter":"17 단원","word":"inferior","meaning":"열등한; 하급자"},{"chapter":"17 단원","word":"lack","meaning":"부족; ~이 없다"},{"chapter":"17 단원","word":"limp","meaning":"절뚝거리다"},{"chapter":"17 단원","word":"misdiagnose","meaning":"오진하다"},{"chapter":"17 단원","word":"negate","meaning":"무효화하다"},{"chapter":"17 단원","word":"obsolete","meaning":"쓸모 없어진"},{"chapter":"17 단원","word":"scarce","meaning":"부족한"},{"chapter":"17 단원","word":"superficial","meaning":"표면적인"},{"chapter":"17 단원","word":"susceptible","meaning":"영향받기 쉬운, 민감한"},{"chapter":"17 단원","word":"underestimate","meaning":"과소평가하다; 과소평가"},{"chapter":"17 단원","word":"vulnerable","meaning":"취약한"},{"chapter":"17 단원","word":"disastrous","meaning":"처참한, 형편없는"},{"chapter":"17 단원","word":"downside","meaning":"불리한 면, 단점"},{"chapter":"17 단원","word":"drawback","meaning":"결점, 문제점"},{"chapter":"17 단원","word":"famine","meaning":"기근"},{"chapter":"17 단원","word":"futile","meaning":"헛된"},{"chapter":"17 단원","word":"shortage","meaning":"부족"},{"chapter":"17 단원","word":"shortcoming","meaning":"결점, 단점"},{"chapter":"17 단원","word":"improbable","meaning":"사실 같지 않은"},{"chapter":"17 단원","word":"preconception","meaning":"편견"},{"chapter":"17 단원","word":"liminal","meaning":"극소량의"},{"chapter":"17 단원","word":"fragmentary","meaning":"단편적인"},{"chapter":"17 단원","word":"alter","meaning":"변하다"},{"chapter":"17 단원","word":"amend","meaning":"개정하다"},{"chapter":"18 단원","word":"convert","meaning":"전환하다"},{"chapter":"18 단원","word":"distort","meaning":"형태를 바꾸다, 왜곡하다"},{"chapter":"18 단원","word":"divert","meaning":"방향을 바꾸다"},{"chapter":"18 단원","word":"flip","meaning":"홱 뒤집다; 갑작스러운 움직임"},{"chapter":"18 단원","word":"fluctuate","meaning":"변동을 거듭하다"},{"chapter":"18 단원","word":"manipulate","meaning":"조종하다"},{"chapter":"18 단원","word":"mobile","meaning":"움직일 수 있는"},{"chapter":"18 단원","word":"modify","meaning":"수정하다"},{"chapter":"18 단원","word":"mutate","meaning":"변이되다, 변질되다"},{"chapter":"18 단원","word":"reform","meaning":"개혁하다"},{"chapter":"18 단원","word":"relocate","meaning":"이전시키다"},{"chapter":"18 단원","word":"reverse","meaning":"뒤바꾸다; 반대의; 반대"},{"chapter":"18 단원","word":"revise","meaning":"수정하다"},{"chapter":"18 단원","word":"shift","meaning":"변화, 교대 근무; 이동하다"},{"chapter":"18 단원","word":"transform","meaning":"변형시키다, 완전히 바꿔 놓다"},{"chapter":"18 단원","word":"twist","meaning":"휘다, 왜곡하다, 돌리다"},{"chapter":"18 단원","word":"glorify","meaning":"미화하다"},{"chapter":"18 단원","word":"morph","meaning":"변하다, 바꾸다"},{"chapter":"18 단원","word":"overturn","meaning":"뒤집히다, 뒤집다"},{"chapter":"18 단원","word":"strip","meaning":"벗기다; 가느다란 조각"},{"chapter":"18 단원","word":"substitute","meaning":"대신하다, 교체하다; 대신하는 것"},{"chapter":"18 단원","word":"accustom","meaning":"익숙해지다"},{"chapter":"18 단원","word":"adapt","meaning":"맞추다, 적응하다, 각색하다"},{"chapter":"18 단원","word":"adjust","meaning":"조정하다, 적응하다"},{"chapter":"18 단원","word":"align","meaning":"나란히 만들다, 조정하다"},{"chapter":"18 단원","word":"gear","meaning":"장비, 장치; (gear to) 맞추다"},{"chapter":"18 단원","word":"modulate","meaning":"조절하다"},{"chapter":"18 단원","word":"override","meaning":"기각하다, 중단시키다"},{"chapter":"18 단원","word":"remedy","meaning":"처리 방법, 해결책; 바로잡다, 교정하다"},{"chapter":"18 단원","word":"tailor","meaning":"맞추다, 제정하다"},{"chapter":"18 단원","word":"customize","meaning":"주문 제작하다"},{"chapter":"18 단원","word":"rewrite","meaning":"다시 쓰다"},{"chapter":"18 단원","word":"reframe","meaning":"재구성하다"},{"chapter":"18 단원","word":"rework","meaning":"다시 만들다"},{"chapter":"18 단원","word":"reorganize","meaning":"재조직하다"},{"chapter":"18 단원","word":"convey","meaning":"전달하다, 운반하다"},{"chapter":"18 단원","word":"emigrate","meaning":"이주하다"},{"chapter":"18 단원","word":"immigrate","meaning":"이주해 오다"},{"chapter":"18 단원","word":"march","meaning":"~로 행진하다"},{"chapter":"18 단원","word":"migrate","meaning":"이주하다"},{"chapter":"19 단원","word":"roam","meaning":"돌아다니다"},{"chapter":"19 단원","word":"steer","meaning":"조종하다"},{"chapter":"19 단원","word":"transfer","meaning":"옮기다, 넘겨주다"},{"chapter":"19 단원","word":"transit","meaning":"수송, 환승; 지나가다"},{"chapter":"19 단원","word":"transmit","meaning":"전송하다"},{"chapter":"19 단원","word":"transplant","meaning":"옮겨 심다, 이식하다"},{"chapter":"19 단원","word":"transport","meaning":"운송하다"},{"chapter":"19 단원","word":"wander","meaning":"거닐다"},{"chapter":"19 단원","word":"drift","meaning":"이동; 떠가다, 이동하다"},{"chapter":"19 단원","word":"toddle","meaning":"아장아장 걷다"},{"chapter":"19 단원","word":"categorize","meaning":"분류하다"},{"chapter":"19 단원","word":"classify","meaning":"분류하다"},{"chapter":"19 단원","word":"compare","meaning":"비교하다, 비유하다"},{"chapter":"19 단원","word":"compartment","meaning":"칸"},{"chapter":"19 단원","word":"differentiate","meaning":"구별하다"},{"chapter":"19 단원","word":"discrepancy","meaning":"불일치"},{"chapter":"19 단원","word":"distinguish","meaning":"구별되다, 구별하다, 뚜렷을 나타내다"},{"chapter":"19 단원","word":"divide","meaning":"나누다"},{"chapter":"19 단원","word":"index","meaning":"색인, 지표; 색인을 만들다"},{"chapter":"19 단원","word":"partition","meaning":"칸막이, 분할"},{"chapter":"19 단원","word":"section","meaning":"구역; 분할하다"},{"chapter":"19 단원","word":"sort","meaning":"종류; 구분하다, 정리하다"},{"chapter":"19 단원","word":"border","meaning":"경계, 국경, 가장자리; 경계를 이루다"},{"chapter":"19 단원","word":"characterize","meaning":"특징이 되다, 특징짓다"},{"chapter":"19 단원","word":"criteria","meaning":"기준, 표준 (criterion의 복수형)"},{"chapter":"19 단원","word":"domain","meaning":"영역, 분야, 소유지(영토)"},{"chapter":"19 단원","word":"frame","meaning":"틀, 체제, 관점; 틀에 넣다, 표현하다"},{"chapter":"19 단원","word":"scope","meaning":"범위"},{"chapter":"19 단원","word":"gradation","meaning":"단계적 차이"},{"chapter":"19 단원","word":"ratio","meaning":"비율"},{"chapter":"19 단원","word":"detach","meaning":"분리하다"},{"chapter":"19 단원","word":"disassociate","meaning":"분리하다"},{"chapter":"19 단원","word":"eradicate","meaning":"근절하다"},{"chapter":"19 단원","word":"extract","meaning":"발췌, 추출물; 추출하다"},{"chapter":"19 단원","word":"independence","meaning":"독립"},{"chapter":"19 단원","word":"segregate","meaning":"분리하다, 구분하다"},{"chapter":"19 단원","word":"separate","meaning":"분리된, 별개의; 분리하다, 구분 짓다"},{"chapter":"19 단원","word":"tear off","meaning":"떼어 내다"},{"chapter":"19 단원","word":"untie","meaning":"풀다"},{"chapter":"19 단원","word":"discrete","meaning":"별개의, 분리된"},{"chapter":"20 단원","word":"respective","meaning":"각자의, 각각의"},{"chapter":"20 단원","word":"split","meaning":"분리하다"},{"chapter":"20 단원","word":"alienate","meaning":"소외시키다"},{"chapter":"20 단원","word":"avert","meaning":"피하다, 외면하다"},{"chapter":"20 단원","word":"barrier","meaning":"장벽"},{"chapter":"20 단원","word":"divorce","meaning":"이혼, 분리; 이혼하다, 분리하다"},{"chapter":"20 단원","word":"exclude","meaning":"거부하다, 제외하다"},{"chapter":"20 단원","word":"exempt","meaning":"면제되는; 면제하다"},{"chapter":"20 단원","word":"hierarchy","meaning":"계층"},{"chapter":"20 단원","word":"isolate","meaning":"격리하다, 분리하다"},{"chapter":"20 단원","word":"marginalize","meaning":"소외시키다"},{"chapter":"20 단원","word":"neglect","meaning":"방치; 방치하다"},{"chapter":"20 단원","word":"outcast","meaning":"소외자"},{"chapter":"20 단원","word":"rigid","meaning":"엄격한"},{"chapter":"20 단원","word":"territory","meaning":"영토"},{"chapter":"20 단원","word":"evade","meaning":"피하다"},{"chapter":"20 단원","word":"immune","meaning":"면역성이 있는, 영향을 받지 않는"},{"chapter":"20 단원","word":"parameter","meaning":"(일정하게 정한) 한도"},{"chapter":"20 단원","word":"threshold","meaning":"문턱, 한계점"},{"chapter":"20 단원","word":"betray","meaning":"배신하다, 드러내다"},{"chapter":"20 단원","word":"decline","meaning":"감소, 쇠퇴; 줄어들다, 거절하다"},{"chapter":"20 단원","word":"refuse","meaning":"거절하다"},{"chapter":"20 단원","word":"yield","meaning":"양보하다, 산출하다, 항복하다; 산출"},{"chapter":"20 단원","word":"appoint","meaning":"임명하다, 정하다"},{"chapter":"20 단원","word":"articulate","meaning":"명확하게 표현하는; 또렷이 말하다"},{"chapter":"20 단원","word":"clarify","meaning":"분명히 말하다"},{"chapter":"20 단원","word":"convince","meaning":"납득시키다, 확신시키다, 설득하다"},{"chapter":"20 단원","word":"crystallize","meaning":"명확하게 하다"},{"chapter":"20 단원","word":"define","meaning":"규정하다"},{"chapter":"20 단원","word":"depict","meaning":"그리다, 묘사하다"},{"chapter":"20 단원","word":"designate","meaning":"지명하다, 지정하다"},{"chapter":"20 단원","word":"discipline","meaning":"훈련, (학문) 분야; 징계하다"},{"chapter":"20 단원","word":"elaborate","meaning":"정교한; 상술하다"},{"chapter":"20 단원","word":"embodied","meaning":"구체화하다"},{"chapter":"20 단원","word":"emphasize","meaning":"강조하다"},{"chapter":"20 단원","word":"enlighten","meaning":"이해시키다"},{"chapter":"20 단원","word":"ensure","meaning":"보장하다"},{"chapter":"20 단원","word":"guarantee","meaning":"보장, 보증; 보장하다"},{"chapter":"20 단원","word":"manifest","meaning":"분명하게 나타내다; 명백한"},{"chapter":"20 단원","word":"nominate","meaning":"지명하다, 지정하다"},{"chapter":"21 단원","word":"pledge","meaning":"약속"},{"chapter":"21 단원","word":"portray","meaning":"묘사하다, 나타내다"},{"chapter":"21 단원","word":"pronounce","meaning":"선언하다, 발음하다"},{"chapter":"21 단원","word":"simplify","meaning":"단순화하다"},{"chapter":"21 단원","word":"specify","meaning":"명확히 말하다"},{"chapter":"21 단원","word":"underscore","meaning":"강조하다"},{"chapter":"21 단원","word":"warrant","meaning":"영장; 정당하게 만들다, 보증하다"},{"chapter":"21 단원","word":"policy","meaning":"정책"},{"chapter":"21 단원","word":"homeward","meaning":"집으로 향하는"},{"chapter":"21 단원","word":"disprovable","meaning":"오류를 증명할 수 있는"},{"chapter":"21 단원","word":"authenticate","meaning":"진짜임을 증명하다"},{"chapter":"21 단원","word":"unmask","meaning":"정체를 드러내다"},{"chapter":"21 단원","word":"particular","meaning":"특정한"},{"chapter":"21 단원","word":"code","meaning":"관례"},{"chapter":"21 단원","word":"factual","meaning":"사실을 담은"},{"chapter":"21 단원","word":"selective","meaning":"선택적인"},{"chapter":"21 단원","word":"acute","meaning":"극심한"},{"chapter":"21 단원","word":"inquiring","meaning":"탐구적인"},{"chapter":"21 단원","word":"prominence","meaning":"두드러짐"},{"chapter":"21 단원","word":"absolute","meaning":"완전한, 절대적인"},{"chapter":"21 단원","word":"accurate","meaning":"정확한"},{"chapter":"21 단원","word":"apparent","meaning":"명백한, ~인 것처럼 보이는"},{"chapter":"21 단원","word":"certain","meaning":"확실한, 특정한, 약간의"},{"chapter":"21 단원","word":"confident","meaning":"자신감 있는, 확신하는"},{"chapter":"21 단원","word":"evident","meaning":"분명한"},{"chapter":"21 단원","word":"explicit","meaning":"명백한"},{"chapter":"21 단원","word":"firm","meaning":"확고한; 회사"},{"chapter":"21 단원","word":"obvious","meaning":"분명한"},{"chapter":"21 단원","word":"plausible","meaning":"그럴듯한, 그럴듯하게 구는"},{"chapter":"21 단원","word":"precise","meaning":"정확한"},{"chapter":"21 단원","word":"punctual","meaning":"시간을 엄수하는"},{"chapter":"21 단원","word":"rational","meaning":"합리적인"},{"chapter":"21 단원","word":"solid","meaning":"단단한, 믿을 수 있는"},{"chapter":"21 단원","word":"tangible","meaning":"유형의"},{"chapter":"21 단원","word":"conspicuous","meaning":"눈에 잘 띄는, 튀는, 뚜렷한"},{"chapter":"21 단원","word":"contour","meaning":"윤곽을 그리다"},{"chapter":"21 단원","word":"logical","meaning":"타당한, 논리적인"},{"chapter":"21 단원","word":"abstract","meaning":"추상적인; 개요, 요약하다"},{"chapter":"21 단원","word":"ambiguity","meaning":"모호함"},{"chapter":"21 단원","word":"congest","meaning":"혼잡하게 하다"},{"chapter":"22 단원","word":"equivocal","meaning":"불분명한"},{"chapter":"22 단원","word":"fuzzy","meaning":"털이 보송보송한, 불분명한"},{"chapter":"22 단원","word":"obscure","meaning":"무명의, 모호한; 모호하게 만들다"},{"chapter":"22 단원","word":"subtle","meaning":"미묘한"},{"chapter":"22 단원","word":"vague","meaning":"희미한, 막연한"},{"chapter":"22 단원","word":"arbitrary","meaning":"임의의, 제멋대로인"},{"chapter":"22 단원","word":"equate","meaning":"동일시하다"},{"chapter":"22 단원","word":"intangible","meaning":"무형(無形)의, 실체가 없는"},{"chapter":"22 단원","word":"apprehend","meaning":"파악하다, 체포하다"},{"chapter":"22 단원","word":"assure","meaning":"장담하다, 안심시키다"},{"chapter":"22 단원","word":"captivate","meaning":"마음을 사로잡다"},{"chapter":"22 단원","word":"capture","meaning":"포획하다, 정확히 담아내다; 생포"},{"chapter":"22 단원","word":"clasp","meaning":"움켜쥐다, 잠그다"},{"chapter":"22 단원","word":"conserve","meaning":"보호하다, 아끼다"},{"chapter":"22 단원","word":"engage","meaning":"사로잡다, 고용하다"},{"chapter":"22 단원","word":"grab","meaning":"붙잡다"},{"chapter":"22 단원","word":"identify","meaning":"확인하다; (identify A with B) 동일시하다"},{"chapter":"22 단원","word":"intact","meaning":"온전한"},{"chapter":"22 단원","word":"obsess","meaning":"사로잡다"},{"chapter":"22 단원","word":"preserve","meaning":"보존하다, 지키다"},{"chapter":"22 단원","word":"recognize","meaning":"인식하다, 인정하다"},{"chapter":"22 단원","word":"reserve","meaning":"예약하다, 유보하다; 매장지"},{"chapter":"22 단원","word":"retrieve","meaning":"되찾아 오다, 수습하다, 검색하다"},{"chapter":"22 단원","word":"stick with/to","meaning":"~을 고수하다"},{"chapter":"22 단원","word":"withhold","meaning":"주지 않다"},{"chapter":"22 단원","word":"catch","meaning":"잡다, 유행하다; 문제점"},{"chapter":"22 단원","word":"cling","meaning":"붙잡다, 매달리다, 달라붙다; (cling to) 고수하다"},{"chapter":"22 단원","word":"entangle","meaning":"얽어매다, ~를 ~와 얽히게 만들다"},{"chapter":"22 단원","word":"grip","meaning":"꽉 잡다, 움켜잡다; 움켜쥠, 이해, 파악"},{"chapter":"22 단원","word":"possess","meaning":"소유하다, 지니다, 갖추다"},{"chapter":"22 단원","word":"willpower","meaning":"의지력"},{"chapter":"22 단원","word":"affair","meaning":"일"},{"chapter":"22 단원","word":"assume","meaning":"추정하다, (책임을) 맡다, (특질, 양상을) 취하다"},{"chapter":"22 단원","word":"eligible","meaning":"자격이 있는"},{"chapter":"22 단원","word":"derive","meaning":"얻다, 유래하다"},{"chapter":"22 단원","word":"occupy","meaning":"차지하다, 거주하다"},{"chapter":"22 단원","word":"insure","meaning":"보증하다, 책임지다, 보험에 들다"},{"chapter":"22 단원","word":"leverage","meaning":"이용하다; 지레의 작용, 지레 장치"},{"chapter":"22 단원","word":"accept","meaning":"받아들이다, 인정하다"},{"chapter":"22 단원","word":"acknowledge","meaning":"인정하다, 감사를 표하다"},{"chapter":"23 단원","word":"admit","meaning":"인정하다"},{"chapter":"23 단원","word":"adopt","meaning":"입양하다, 채택하다"},{"chapter":"23 단원","word":"appreciate","meaning":"감사하다, 진가를 알아보다"},{"chapter":"23 단원","word":"capacity","meaning":"수용 능력, 능력"},{"chapter":"23 단원","word":"cherish","meaning":"소중히 여기다"},{"chapter":"23 단원","word":"competence","meaning":"능력"},{"chapter":"23 단원","word":"compliance","meaning":"준수"},{"chapter":"23 단원","word":"comprehend","meaning":"이해하다"},{"chapter":"23 단원","word":"concede","meaning":"인정하다, 내어주다"},{"chapter":"23 단원","word":"keep track of","meaning":"~을 계속 파악하고 있다"},{"chapter":"23 단원","word":"receive","meaning":"받아들이다"},{"chapter":"23 단원","word":"approve","meaning":"찬성하다, 승인하다"},{"chapter":"23 단원","word":"intake","meaning":"섭취"},{"chapter":"23 단원","word":"intelligible","meaning":"(쉽게) 이해할 수 있는"},{"chapter":"23 단원","word":"sensation","meaning":"감각"},{"chapter":"23 단원","word":"acquire","meaning":"획득하다, 습득하다"},{"chapter":"23 단원","word":"attain","meaning":"이루다, 이르다"},{"chapter":"23 단원","word":"entail","meaning":"수반하다"},{"chapter":"23 단원","word":"harvest","meaning":"수확하다; 수확"},{"chapter":"23 단원","word":"obtain","meaning":"얻다"},{"chapter":"23 단원","word":"reap","meaning":"거두다, 수확하다"},{"chapter":"23 단원","word":"qualify","meaning":"자격을 얻다"},{"chapter":"23 단원","word":"authorize","meaning":"권한을 부여하다"},{"chapter":"23 단원","word":"award","meaning":"수여하다; 상"},{"chapter":"23 단원","word":"cast","meaning":"던지다, (빛을) 발하다, 배역을 정하다, 주조하다"},{"chapter":"23 단원","word":"compensate","meaning":"보상하다, 보상금을 주다"},{"chapter":"23 단원","word":"confer","meaning":"수여하다, 회의하다"},{"chapter":"23 단원","word":"contribute","meaning":"기여하다, (~의) 한 원인이 되다"},{"chapter":"23 단원","word":"dedicate","meaning":"헌신하다"},{"chapter":"23 단원","word":"supply","meaning":"공급하다, 제공하다"},{"chapter":"23 단원","word":"devote","meaning":"바치다"},{"chapter":"23 단원","word":"dispense","meaning":"나누어주다; (dispense with) 없애다"},{"chapter":"23 단원","word":"distribute","meaning":"분배하다, 유통시키다"},{"chapter":"23 단원","word":"donate","meaning":"기부하다"},{"chapter":"23 단원","word":"empower","meaning":"권한을 주다"},{"chapter":"23 단원","word":"endow","meaning":"기부하다"},{"chapter":"23 단원","word":"entitle","meaning":"자격을 주다, 제목을 붙이다"},{"chapter":"23 단원","word":"offer","meaning":"제의하다, 내놓다; 제안"},{"chapter":"23 단원","word":"present","meaning":"제시하다; 출석한, 현재의"},{"chapter":"23 단원","word":"privilege","meaning":"특권"},{"chapter":"24 단원","word":"project","meaning":"보여주다, 예상하다, 투영하다"},{"chapter":"24 단원","word":"provide","meaning":"제공하다"},{"chapter":"24 단원","word":"render","meaning":"제공하다, 만들다"},{"chapter":"24 단원","word":"reward","meaning":"보상; 보상하다"},{"chapter":"24 단원","word":"serve","meaning":"제공하다, 서빙하다, 근무하다"},{"chapter":"24 단원","word":"applaud","meaning":"박수를 치다, 박수갈채를 보내다"},{"chapter":"24 단원","word":"assist","meaning":"돕다"},{"chapter":"24 단원","word":"celebrate","meaning":"기념하다, 축하하다, 찬양하다"},{"chapter":"24 단원","word":"deliver","meaning":"배달하다, (연설을) 하다, 출산하다"},{"chapter":"24 단원","word":"grant","meaning":"승인하다, 허락하다, 인정하다, 주다, 부여하다"},{"chapter":"24 단원","word":"sacrifice","meaning":"희생하다, 희생시키다; 희생"},{"chapter":"24 단원","word":"submit","meaning":"제출하다, 항복하다, 말하다"},{"chapter":"24 단원","word":"toss","meaning":"던지다"},{"chapter":"24 단원","word":"beam","meaning":"활짝 웃다, (방송 전파를) 보내다; 빛줄기"},{"chapter":"24 단원","word":"wholesaler","meaning":"도매업자"},{"chapter":"24 단원","word":"set out","meaning":"~을 제시하다"},{"chapter":"24 단원","word":"allocate","meaning":"할당하다"},{"chapter":"24 단원","word":"ascribe","meaning":"~의 탓으로 돌리다"},{"chapter":"24 단원","word":"assign","meaning":"배정하다, 부여하다"},{"chapter":"24 단원","word":"attribute","meaning":"~를 ~의 탓으로 돌리다, ~에 속하게 하다; 속성"},{"chapter":"24 단원","word":"blame","meaning":"~을 탓하다; 책임"},{"chapter":"24 단원","word":"commit","meaning":"저지르다, ~에 바치다"},{"chapter":"24 단원","word":"compulsory","meaning":"의무적인"},{"chapter":"24 단원","word":"depend","meaning":"의존하다, 믿다"},{"chapter":"24 단원","word":"entrust","meaning":"맡기다"},{"chapter":"24 단원","word":"impose","meaning":"강요하다, 부과하다"},{"chapter":"24 단원","word":"obligate","meaning":"의무를 지우다"},{"chapter":"24 단원","word":"burden","meaning":"부담; 짐"},{"chapter":"24 단원","word":"responsible","meaning":"책임지고 있는, 원인이 되는"},{"chapter":"24 단원","word":"patronage","meaning":"후원"},{"chapter":"24 단원","word":"administer","meaning":"관리하다, 운영하다, 집행하다"},{"chapter":"24 단원","word":"administrative","meaning":"관리의, 행정의"},{"chapter":"24 단원","word":"charge","meaning":"요금, 기소, 책임; 기소하다, 청구하다, 맡기다"},{"chapter":"24 단원","word":"deal with","meaning":"~을 다루다"},{"chapter":"24 단원","word":"disposal","meaning":"처리, 처분"},{"chapter":"24 단원","word":"dump","meaning":"내버리다, 떠넘기다"},{"chapter":"24 단원","word":"export","meaning":"수출하다"},{"chapter":"24 단원","word":"handle","meaning":"다루다, 취급하다"},{"chapter":"24 단원","word":"import","meaning":"수입하다; 수입, 의미"},{"chapter":"24 단원","word":"manipulate","meaning":"조종하다, 다루다"},{"chapter":"25 단원","word":"supervise","meaning":"감독하다"},{"chapter":"25 단원","word":"tackle","meaning":"다루다, 씨름하다"},{"chapter":"25 단원","word":"treatment","meaning":"치료, 대우"},{"chapter":"25 단원","word":"wield","meaning":"휘두르다, 행사하다"},{"chapter":"25 단원","word":"burden","meaning":"짐"},{"chapter":"25 단원","word":"cost","meaning":"비용이 들다; 비용"},{"chapter":"25 단원","word":"debt","meaning":"빚, 부채"},{"chapter":"25 단원","word":"deposit","meaning":"예금하다, 놓다; 보증금"},{"chapter":"25 단원","word":"expenditure","meaning":"지출"},{"chapter":"25 단원","word":"expense","meaning":"비용, 지출"},{"chapter":"25 단원","word":"fine","meaning":"벌금을 부과하다; 벌금; 훌륭한"},{"chapter":"25 단원","word":"installment","meaning":"할부"},{"chapter":"25 단원","word":"invest","meaning":"투자하다"},{"chapter":"25 단원","word":"loan","meaning":"대출"},{"chapter":"25 단원","word":"premium","meaning":"보험료, 할증료; 우수한"},{"chapter":"25 단원","word":"coercion","meaning":"강제, 강압"},{"chapter":"25 단원","word":"colour (color)","meaning":"영향을 끼치다; 색(깔)"},{"chapter":"25 단원","word":"drive","meaning":"운전하다, 몰아가다, 추진시키다; 충동, 욕구, 원동력"},{"chapter":"25 단원","word":"exercise","meaning":"행사하다, 발휘하다, 운동하다"},{"chapter":"25 단원","word":"hasten","meaning":"서두르다, 재촉하다"},{"chapter":"25 단원","word":"incentive","meaning":"격려, 동기, 장려금"},{"chapter":"25 단원","word":"insert","meaning":"끼우다, 삽입하다"},{"chapter":"25 단원","word":"intimidate","meaning":"겁을 주다"},{"chapter":"25 단원","word":"irritate","meaning":"짜증 나게 하다, 자극하다"},{"chapter":"25 단원","word":"mandate","meaning":"명령하다, 지시하다; 권한"},{"chapter":"25 단원","word":"scold","meaning":"꾸짖다"},{"chapter":"25 단원","word":"startle","meaning":"깜짝 놀라게 하다"},{"chapter":"25 단원","word":"strike","meaning":"치다, 부딪치다, 파업하다, 인상을 주다"},{"chapter":"25 단원","word":"flick","meaning":"스위치를 휙 누르다"},{"chapter":"25 단원","word":"appeal","meaning":"호소하다, 매력을 끌다; 항소, 매력"},{"chapter":"25 단원","word":"appetite","meaning":"식욕, 욕구"},{"chapter":"25 단원","word":"attachment","meaning":"애착"},{"chapter":"25 단원","word":"attract","meaning":"유혹하다, 끌어당기다"},{"chapter":"25 단원","word":"charm","meaning":"매력"},{"chapter":"25 단원","word":"enchant","meaning":"황홀하게 만들다"},{"chapter":"25 단원","word":"entice","meaning":"유혹하다"},{"chapter":"25 단원","word":"lure","meaning":"유도하다; 매력"},{"chapter":"25 단원","word":"persuade","meaning":"설득하다"},{"chapter":"25 단원","word":"seduce","meaning":"유혹하다"},{"chapter":"25 단원","word":"tempt","meaning":"유혹하다"},{"chapter":"26 단원","word":"withdraw","meaning":"철수시키다, 중단하다, 인출하다"},{"chapter":"26 단원","word":"drag","meaning":"끌다, 끌어당기다; 지겨운 것, 장애 요소"},{"chapter":"26 단원","word":"fascinate","meaning":"마음을 사로잡다, 매혹하다"},{"chapter":"26 단원","word":"inviting","meaning":"유혹적인, 솔깃한"},{"chapter":"26 단원","word":"necessitate","meaning":"필요하게 만들다"},{"chapter":"26 단원","word":"passive","meaning":"수동적인"},{"chapter":"26 단원","word":"afflict","meaning":"괴롭히다"},{"chapter":"26 단원","word":"deprive","meaning":"빼앗다"},{"chapter":"26 단원","word":"exploit","meaning":"착취하다, 활용하다"},{"chapter":"26 단원","word":"rob","meaning":"빼앗다"},{"chapter":"26 단원","word":"steal","meaning":"훔치다, 살며시 움직이다"},{"chapter":"26 단원","word":"absorb","meaning":"흡수하다, 받아들이다, (정보를) 받아들이다, (관심을) 빼앗다"},{"chapter":"26 단원","word":"affect","meaning":"영향을 미치다, 정서적 영향을 주다, ~인 척하다"},{"chapter":"26 단원","word":"aggress","meaning":"공격하다"},{"chapter":"26 단원","word":"apply","meaning":"신청하다, 적용하다, 바르다, 누르다"},{"chapter":"26 단원","word":"bombard","meaning":"(질문, 공격을) 퍼붓다"},{"chapter":"26 단원","word":"enforce","meaning":"시행하다, 강요하다"},{"chapter":"26 단원","word":"impulse","meaning":"충동"},{"chapter":"26 단원","word":"postpone","meaning":"연기하다"},{"chapter":"26 단원","word":"suspend","meaning":"매달다, 중단하다"},{"chapter":"26 단원","word":"emit","meaning":"내다, 내뿜다"},{"chapter":"26 단원","word":"exhale","meaning":"내뱉다"},{"chapter":"26 단원","word":"radiate","meaning":"내뿜다, 방출하다"},{"chapter":"26 단원","word":"associate","meaning":"연상하다, 어울리다"},{"chapter":"26 단원","word":"barter","meaning":"물물교환; 물물교환하다"},{"chapter":"26 단원","word":"consent","meaning":"동의"},{"chapter":"26 단원","word":"converse","meaning":"대화를 나누다; 정반대"},{"chapter":"26 단원","word":"count","meaning":"세다, 중요하다, 간주하다; (count on) 의지하다"},{"chapter":"26 단원","word":"imitate","meaning":"흉내 내다, 모방하다"},{"chapter":"26 단원","word":"interact","meaning":"상호 작용을 하다"},{"chapter":"26 단원","word":"interchange","meaning":"교환"},{"chapter":"26 단원","word":"mimic","meaning":"모방하다"},{"chapter":"26 단원","word":"mutual","meaning":"상호의"},{"chapter":"26 단원","word":"negotiate","meaning":"협상하다, 헤쳐 나가다"},{"chapter":"26 단원","word":"permit","meaning":"허가"},{"chapter":"26 단원","word":"react","meaning":"반응하다"},{"chapter":"26 단원","word":"rely on","meaning":"~에 의존하다"},{"chapter":"26 단원","word":"reply","meaning":"대답하다; 응답"},{"chapter":"26 단원","word":"resemble","meaning":"닮다"},{"chapter":"26 단원","word":"resort to","meaning":"~에 의지하다"},{"chapter":"27 단원","word":"swap","meaning":"바꾸다; 교환"},{"chapter":"27 단원","word":"switch","meaning":"전환하다; 전환"},{"chapter":"27 단원","word":"alternate","meaning":"번갈아 나오는; 교대, 신호의"},{"chapter":"27 단원","word":"emulate","meaning":"모방하다, ~에 필적하다"},{"chapter":"27 단원","word":"handle","meaning":"다루다, 만지다, 취급하다"},{"chapter":"27 단원","word":"communal","meaning":"공동의, 공공의"},{"chapter":"27 단원","word":"reliance","meaning":"의존, 의지"},{"chapter":"27 단원","word":"sympathize","meaning":"동정하다, 지지하다, 공감하다, 찬성하다"},{"chapter":"27 단원","word":"term","meaning":"용어, 말, 기간, 기한; 칭하다, 부르다"},{"chapter":"27 단원","word":"thrust","meaning":"요지"},{"chapter":"27 단원","word":"involvement","meaning":"관련"},{"chapter":"27 단원","word":"visitation","meaning":"방문"},{"chapter":"27 단원","word":"intermediate","meaning":"중간의"},{"chapter":"27 단원","word":"interactive","meaning":"상호적인"},{"chapter":"27 단원","word":"comparison","meaning":"비교"},{"chapter":"27 단원","word":"interface","meaning":"접점"},{"chapter":"27 단원","word":"adverse","meaning":"부정적인"},{"chapter":"27 단원","word":"collide","meaning":"충돌하다"},{"chapter":"27 단원","word":"complain","meaning":"불평하다"},{"chapter":"27 단원","word":"conflict","meaning":"갈등"},{"chapter":"27 단원","word":"confront","meaning":"직면하다"},{"chapter":"27 단원","word":"contend","meaning":"주장하다, 다투다"},{"chapter":"27 단원","word":"contradict","meaning":"반박하다, 모순되다"},{"chapter":"27 단원","word":"contrary","meaning":"반대의"},{"chapter":"27 단원","word":"controversial","meaning":"논란이 많은"},{"chapter":"27 단원","word":"cope","meaning":"대처하다, 대응하다"},{"chapter":"27 단원","word":"counterpart","meaning":"상대"},{"chapter":"27 단원","word":"crash","meaning":"추락하다"},{"chapter":"27 단원","word":"dispute","meaning":"논란; 이의를 제기하다"},{"chapter":"27 단원","word":"domesticate","meaning":"사육하다"},{"chapter":"27 단원","word":"encounter","meaning":"맞닥뜨리다; 만남"},{"chapter":"27 단원","word":"object","meaning":"물체, 목표; 반대하다"},{"chapter":"27 단원","word":"oppose","meaning":"반대하다, 겨루다"},{"chapter":"27 단원","word":"refute","meaning":"반박하다, 부인하다"},{"chapter":"27 단원","word":"reject","meaning":"거부하다, 침다"},{"chapter":"27 단원","word":"resist","meaning":"저항하다, 참다"},{"chapter":"27 단원","word":"retaliate","meaning":"보복하다"},{"chapter":"27 단원","word":"revenge","meaning":"복수"},{"chapter":"27 단원","word":"revolt","meaning":"반란; 반란을 일으키다, 역겹게 하다"},{"chapter":"27 단원","word":"strive","meaning":"분투하다"},{"chapter":"28 단원","word":"struggle","meaning":"노력하다, 힘겹게 나아가다; 힘든 일"},{"chapter":"28 단원","word":"tackle","meaning":"대처하다, 차단하다"},{"chapter":"28 단원","word":"tension","meaning":"긴장"},{"chapter":"28 단원","word":"challenge","meaning":"이의를 제기하다; 도전"},{"chapter":"28 단원","word":"combat","meaning":"전투, 싸움; 싸우다"},{"chapter":"28 단원","word":"counter","meaning":"반박하다, 대응하다; ~와 반대로"},{"chapter":"28 단원","word":"counteract","meaning":"반대로 행동하다, 대응하다"},{"chapter":"28 단원","word":"face","meaning":"마주 보다, 직시하다, 받아들이다; 표면, 외면"},{"chapter":"28 단원","word":"grapple","meaning":"붙잡고 싸우다; (grapple with) 해결하려고 노력하다"},{"chapter":"28 단원","word":"protest","meaning":"항의하다, 항변하다; 항의, 시위"},{"chapter":"28 단원","word":"monitor","meaning":"감시하다"},{"chapter":"28 단원","word":"trace","meaning":"추적하다"},{"chapter":"28 단원","word":"behold","meaning":"바라보다"},{"chapter":"28 단원","word":"brag","meaning":"심하게 자랑하다"},{"chapter":"28 단원","word":"browse","meaning":"둘러보다, 훑어보다"},{"chapter":"28 단원","word":"detect","meaning":"발견하다"},{"chapter":"28 단원","word":"display","meaning":"전시하다, 드러내다; 전시"},{"chapter":"28 단원","word":"exhibit","meaning":"전시하다; 전시품, 증거물"},{"chapter":"28 단원","word":"indicate","meaning":"나타내다, 가리키다, 신호를 보내다"},{"chapter":"28 단원","word":"insight","meaning":"통찰"},{"chapter":"28 단원","word":"mindset","meaning":"사고방식"},{"chapter":"28 단원","word":"observe","meaning":"목격하다, 주시하다, 말하다, 준수하다"},{"chapter":"28 단원","word":"pose","meaning":"제기하다"},{"chapter":"28 단원","word":"outlook","meaning":"견해"},{"chapter":"28 단원","word":"prospect","meaning":"기망"},{"chapter":"28 단원","word":"reflect","meaning":"반영하다, 반사하다, 성찰하다"},{"chapter":"28 단원","word":"showcase","meaning":"보여주다"},{"chapter":"28 단원","word":"supervise","meaning":"감독하다"},{"chapter":"28 단원","word":"gaze","meaning":"바라보다, 응시하다"},{"chapter":"28 단원","word":"glance","meaning":"훑어보다"},{"chapter":"28 단원","word":"glimpse","meaning":"잠깐 보다"},{"chapter":"28 단원","word":"imagery","meaning":"(예술 작품에서의) 형상(이미지), 사진, 장면"},{"chapter":"28 단원","word":"optical","meaning":"시각적인"},{"chapter":"28 단원","word":"patrol","meaning":"순찰하다"},{"chapter":"28 단원","word":"signify","meaning":"의미하다, 뜻하다, 나타내다, 보여주다, 중요하다"},{"chapter":"28 단원","word":"spot","meaning":"발견하다, 찾다; 장소, 곳, 점, 반점"},{"chapter":"28 단원","word":"examine","meaning":"검사하다, 시험을 실시하다"},{"chapter":"28 단원","word":"expedition","meaning":"탐험"},{"chapter":"28 단원","word":"explore","meaning":"탐험하다, 탐구하다"},{"chapter":"28 단원","word":"inspect","meaning":"검사하다"},{"chapter":"29 단원","word":"investigate","meaning":"조사하다"},{"chapter":"29 단원","word":"note","meaning":"주목하다; 조사"},{"chapter":"29 단원","word":"probe","meaning":"조사하다"},{"chapter":"29 단원","word":"research","meaning":"연구, 조사; 살피다"},{"chapter":"29 단원","word":"scan","meaning":"정밀 검사, 훑어보기"},{"chapter":"29 단원","word":"scrutiny","meaning":"정밀 조사"},{"chapter":"29 단원","word":"anthropology","meaning":"인류학"},{"chapter":"29 단원","word":"ethics","meaning":"윤리학"},{"chapter":"29 단원","word":"geography","meaning":"지리(학)"},{"chapter":"29 단원","word":"linguistic","meaning":"언어(학)의, 언어적인"},{"chapter":"29 단원","word":"philosophy","meaning":"철학"},{"chapter":"29 단원","word":"physics","meaning":"물리학"},{"chapter":"29 단원","word":"expertise","meaning":"전문 지식(기술)"},{"chapter":"29 단원","word":"specialize","meaning":"전공하다, 전문으로 하다"},{"chapter":"29 단원","word":"in question","meaning":"논의가 되고 있는"},{"chapter":"29 단원","word":"aim","meaning":"목표, 조준; 목표하다, 겨누다"},{"chapter":"29 단원","word":"aspire","meaning":"열망하다"},{"chapter":"29 단원","word":"long for","meaning":"갈망하다"},{"chapter":"29 단원","word":"orient","meaning":"특정 요구에 맞추다, 방향을 찾다, 적응하다"},{"chapter":"29 단원","word":"pursue","meaning":"추적하다, 추구하다"},{"chapter":"29 단원","word":"yearn","meaning":"갈망하다"},{"chapter":"29 단원","word":"admire","meaning":"칭찬하다, 존경하다, 감탄하다"},{"chapter":"29 단원","word":"beg","meaning":"간청하다, 애원하다"},{"chapter":"29 단원","word":"bless","meaning":"축복을 빌다"},{"chapter":"29 단원","word":"desire","meaning":"욕구, 갈망; 바라다, 원하다"},{"chapter":"29 단원","word":"administer","meaning":"관리하다, 운영하다, 집행하다, 투여하다"},{"chapter":"29 단원","word":"oversee","meaning":"감독하다"},{"chapter":"29 단원","word":"rear","meaning":"뒤쪽의; 기르다"},{"chapter":"29 단원","word":"tend","meaning":"경향이 있다, 돌보다, 보살피다"},{"chapter":"29 단원","word":"announce","meaning":"발표하다, 알려주다"},{"chapter":"29 단원","word":"declare","meaning":"선언하다, 신고하다"},{"chapter":"29 단원","word":"inform","meaning":"알리다, 영향을 미치다"},{"chapter":"29 단원","word":"notify","meaning":"통지하다"},{"chapter":"29 단원","word":"publish","meaning":"출판하다, 발표하다"},{"chapter":"29 단원","word":"release","meaning":"석방하다, 발표하다"},{"chapter":"29 단원","word":"advertise","meaning":"광고하다, 알리다"},{"chapter":"29 단원","word":"broadcast","meaning":"방송하다, 널리 알리다"},{"chapter":"29 단원","word":"disclose","meaning":"공개하다"},{"chapter":"29 단원","word":"expose","meaning":"폭로하다, 노출시키다, 접하게 하다"},{"chapter":"29 단원","word":"leak","meaning":"새다, 누설하다; 구멍"},{"chapter":"30 단원","word":"reveal","meaning":"밝히다"},{"chapter":"30 단원","word":"spill","meaning":"흘리다"},{"chapter":"30 단원","word":"uncover","meaning":"발견하다, 알아내다"},{"chapter":"30 단원","word":"unfold","meaning":"펴다, 밝혀지다"},{"chapter":"30 단원","word":"haunt","meaning":"귀신이 나타나다, 뇌리에서 떠나지 않다; 자주 가는 곳"},{"chapter":"30 단원","word":"unearth","meaning":"파내다, 발굴하다, 찾다, 밝혀내다"},{"chapter":"30 단원","word":"ascertain","meaning":"알아내다"},{"chapter":"30 단원","word":"certify","meaning":"증명하다"},{"chapter":"30 단원","word":"confirm","meaning":"확인하다"},{"chapter":"30 단원","word":"demonstrate","meaning":"입증하다, 시위에 참여하다"},{"chapter":"30 단원","word":"externalize","meaning":"외부화하다"},{"chapter":"30 단원","word":"illustrate","meaning":"삽화를 넣다, 설명하다"},{"chapter":"30 단원","word":"justify","meaning":"정당화하다"},{"chapter":"30 단원","word":"prove","meaning":"입증하다"},{"chapter":"30 단원","word":"validate","meaning":"입증하다, 인증하다"},{"chapter":"30 단원","word":"exemplify","meaning":"전형적인 예가 되다, 예를 들다"},{"chapter":"30 단원","word":"hallmark","meaning":"특징, 특질, 보증, 증명"},{"chapter":"30 단원","word":"measure","meaning":"조치, 정책, 척도, 기준; 측정하다"},{"chapter":"30 단원","word":"pinpoint","meaning":"정확하게 지적[묘사]하다"},{"chapter":"30 단원","word":"testify","meaning":"증언하다, 증명하다"},{"chapter":"30 단원","word":"analyze","meaning":"분석하다"},{"chapter":"30 단원","word":"anticipate","meaning":"예상하다, 기대하다"},{"chapter":"30 단원","word":"aware","meaning":"인지하는"},{"chapter":"30 단원","word":"conceive","meaning":"생각하다, 임신하다"},{"chapter":"30 단원","word":"conscious","meaning":"의식하고 있는"},{"chapter":"30 단원","word":"consider","meaning":"고려하다, 생각하다"},{"chapter":"30 단원","word":"contemplate","meaning":"고려하다"},{"chapter":"30 단원","word":"deem","meaning":"생각하다"},{"chapter":"30 단원","word":"deliberate","meaning":"신중한; 숙고하다"},{"chapter":"30 단원","word":"draw","meaning":"그리다, 끌다, 비기다"},{"chapter":"30 단원","word":"envision","meaning":"마음속으로 그리다"},{"chapter":"30 단원","word":"evoke","meaning":"떠올려 주다"},{"chapter":"30 단원","word":"grasp","meaning":"이해; 이해하다, 움켜쥐다"},{"chapter":"30 단원","word":"infer","meaning":"추론하다, 암시하다"},{"chapter":"30 단원","word":"internalize","meaning":"내면화하다"},{"chapter":"30 단원","word":"interpret","meaning":"설명하다, 통역하다"},{"chapter":"30 단원","word":"intuition","meaning":"직관"},{"chapter":"30 단원","word":"invoke","meaning":"적용하다, 언급하다, 부르다, 야기하다"},{"chapter":"30 단원","word":"meditate","meaning":"명상하다, 고찰하다"},{"chapter":"30 단원","word":"misinterpret","meaning":"잘못 해석하다"},{"chapter":"31 단원","word":"mislead","meaning":"오도하다"},{"chapter":"31 단원","word":"perceive","meaning":"인지하다"},{"chapter":"31 단원","word":"realize","meaning":"인식하다, 실현하다"},{"chapter":"31 단원","word":"reason","meaning":"이유; 판단하다"},{"chapter":"31 단원","word":"scheme","meaning":"계획"},{"chapter":"31 단원","word":"sense","meaning":"감각, 이해, 의미; 감지하다"},{"chapter":"31 단원","word":"speculate","meaning":"추측하다, 투기하다"},{"chapter":"31 단원","word":"calculate","meaning":"계산하다, 추정하다"},{"chapter":"31 단원","word":"draft","meaning":"원고, 초안; 초안을 작성하다"},{"chapter":"31 단원","word":"expect","meaning":"예상하다, 기다리다, 기대하다, 요구하다"},{"chapter":"31 단원","word":"fancy","meaning":"공상; 복잡한; 원하다"},{"chapter":"31 단원","word":"forecast","meaning":"예측, 예보; 예측하다, 예상하다, 예보하다"},{"chapter":"31 단원","word":"foresee","meaning":"예견하다, 예지하다"},{"chapter":"31 단원","word":"idealize","meaning":"이상화하다"},{"chapter":"31 단원","word":"illusion","meaning":"환상, 착각"},{"chapter":"31 단원","word":"imaginary","meaning":"가상의, 상상에만 존재하는"},{"chapter":"31 단원","word":"mindful","meaning":"염두에 두는, 유념하는"},{"chapter":"31 단원","word":"nostalgia","meaning":"향수"},{"chapter":"31 단원","word":"opt","meaning":"선택하다"},{"chapter":"31 단원","word":"postulate","meaning":"상정하다"},{"chapter":"31 단원","word":"presume","meaning":"추정하다, 여기다, 간주하다"},{"chapter":"31 단원","word":"recall","meaning":"기억해 내다, 상기하다, 소환하다; 회수"},{"chapter":"31 단원","word":"regard","meaning":"여기다, 간주하다, 보다, 응시하다; 관심, 배려, 존경, 안부(인사)"},{"chapter":"31 단원","word":"retrospect","meaning":"회상, 회고; 회고하다"},{"chapter":"31 단원","word":"analogy","meaning":"비유, 유사, 유추"},{"chapter":"31 단원","word":"likeness","meaning":"유사성, 닮음"},{"chapter":"31 단원","word":"metaphor","meaning":"은유, 비유"},{"chapter":"31 단원","word":"subconsciously","meaning":"잠재의식적으로"},{"chapter":"31 단원","word":"posture","meaning":"자세"},{"chapter":"31 단원","word":"symbolize","meaning":"상징하다"},{"chapter":"31 단원","word":"presuppose","meaning":"상정하다"},{"chapter":"31 단원","word":"perceptual","meaning":"인식적인"},{"chapter":"31 단원","word":"recollection","meaning":"회상"},{"chapter":"31 단원","word":"appraise","meaning":"살피다, 평가하다"},{"chapter":"31 단원","word":"assess","meaning":"평가하다, 재다"},{"chapter":"31 단원","word":"cognitive","meaning":"인식의"},{"chapter":"31 단원","word":"computational","meaning":"계산의"},{"chapter":"31 단원","word":"conclude","meaning":"결론을 내리다"},{"chapter":"31 단원","word":"decide","meaning":"결정하다"},{"chapter":"31 단원","word":"deduce","meaning":"추론하다"},{"chapter":"32 단원","word":"determine","meaning":"결정하다, 알아내다"},{"chapter":"32 단원","word":"diagnose","meaning":"진단하다"},{"chapter":"32 단원","word":"discern","meaning":"알아내다"},{"chapter":"32 단원","word":"dwell","meaning":"살다; (dwell on) 깊이 생각하다, 숙고하다"},{"chapter":"32 단원","word":"evaluate","meaning":"평가하다"},{"chapter":"32 단원","word":"judge","meaning":"판단하다; 판사"},{"chapter":"32 단원","word":"resolute","meaning":"단호한"},{"chapter":"32 단원","word":"estimate","meaning":"추정, 평가; 추정하다"},{"chapter":"32 단원","word":"feature","meaning":"특징, 특집 기사; 특징으로 삼다"},{"chapter":"32 단원","word":"gauge","meaning":"판단하다, 알아내다, 측정하다; 측정기, 게이지"},{"chapter":"32 단원","word":"precondition","meaning":"전제 조건"},{"chapter":"32 단원","word":"predicate","meaning":"근거를 두다, 입각하다"},{"chapter":"32 단원","word":"prioritize","meaning":"우선순위를 매기다"},{"chapter":"32 단원","word":"rate","meaning":"평가하다, 여겨지다; 속도, 비율"},{"chapter":"32 단원","word":"weigh","meaning":"무게가 ~이다, 따져 보다"},{"chapter":"32 단원","word":"intend","meaning":"의도하다"},{"chapter":"32 단원","word":"mean","meaning":"의미하다, 의도하다; 심술궂은, 인색한, 평균의"},{"chapter":"32 단원","word":"propose","meaning":"제안하다, ~할 작정이다"},{"chapter":"32 단원","word":"purpose","meaning":"목적, 의도"},{"chapter":"32 단원","word":"replicate","meaning":"모사하다, 복제하다"},{"chapter":"32 단원","word":"willing to","meaning":"기꺼이 ~하는"},{"chapter":"32 단원","word":"abundant","meaning":"풍부한"},{"chapter":"32 단원","word":"adequate","meaning":"충분한"},{"chapter":"32 단원","word":"affluent","meaning":"부유한"},{"chapter":"32 단원","word":"concrete","meaning":"구체적인"},{"chapter":"32 단원","word":"countless","meaning":"무수한"},{"chapter":"32 단원","word":"dense","meaning":"밀집한"},{"chapter":"32 단원","word":"edge","meaning":"가장자리, 우위, 위험; 움직이다"},{"chapter":"32 단원","word":"enormous","meaning":"막대한"},{"chapter":"32 단원","word":"essence","meaning":"본질, 핵심"},{"chapter":"32 단원","word":"excessive","meaning":"지나친"},{"chapter":"32 단원","word":"extent","meaning":"정도, 크기"},{"chapter":"32 단원","word":"extreme","meaning":"극도의"},{"chapter":"32 단원","word":"frequency","meaning":"빈도, 주파수"},{"chapter":"32 단원","word":"immense","meaning":"거대한"},{"chapter":"32 단원","word":"infinite","meaning":"한계가 없는, 완전한"},{"chapter":"32 단원","word":"intensity","meaning":"강함, 강도"},{"chapter":"32 단원","word":"moderate","meaning":"적당한, 온건한; 누그러지다"},{"chapter":"32 단원","word":"plentiful","meaning":"풍부한"},{"chapter":"32 단원","word":"pragmatic","meaning":"실용적인"},{"chapter":"33 단원","word":"primary","meaning":"주요한, 최초의"},{"chapter":"33 단원","word":"profound","meaning":"엄청난, 심오한"},{"chapter":"33 단원","word":"proximity","meaning":"가까움"},{"chapter":"33 단원","word":"range","meaning":"범위가 ~에 이르다; 범위"},{"chapter":"33 단원","word":"rare","meaning":"드운"},{"chapter":"33 단원","word":"relevance","meaning":"타당성"},{"chapter":"33 단원","word":"severe","meaning":"심각한, 엄한"},{"chapter":"33 단원","word":"slender","meaning":"호리호리한, 빈약한"},{"chapter":"33 단원","word":"slight","meaning":"약간의"},{"chapter":"33 단원","word":"substantial","meaning":"상당한, 크고 튼튼한"},{"chapter":"33 단원","word":"tremendous","meaning":"엄청난"},{"chapter":"33 단원","word":"vast","meaning":"방대한"},{"chapter":"33 단원","word":"dimension","meaning":"차원, 관점, 크기, 치수"},{"chapter":"33 단원","word":"drastic","meaning":"과감한, 극단적인"},{"chapter":"33 단원","word":"intricate","meaning":"복잡한"},{"chapter":"33 단원","word":"readily","meaning":"쉽게, 기꺼이"},{"chapter":"33 단원","word":"relative","meaning":"상대적인; 친척"},{"chapter":"33 단원","word":"sheer","meaning":"순수한, 완전한, 순전한"},{"chapter":"33 단원","word":"minute","meaning":"극미한, 극히 작은"},{"chapter":"33 단원","word":"broad","meaning":"넓은"},{"chapter":"33 단원","word":"numerous","meaning":"많은"},{"chapter":"33 단원","word":"minimum","meaning":"최저의"},{"chapter":"33 단원","word":"sufficiency","meaning":"충분성"},{"chapter":"33 단원","word":"brief","meaning":"잠시 동안의, 간단한; 알려주다"},{"chapter":"33 단원","word":"core","meaning":"핵심; 핵심적인"},{"chapter":"33 단원","word":"majority","meaning":"대다수, 과반수, 다수당, 성년"},{"chapter":"33 단원","word":"mass","meaning":"많은 양; 대량의"},{"chapter":"33 단원","word":"matter","meaning":"중요하다; 문제, 상황, 물질"},{"chapter":"33 단원","word":"prominent","meaning":"저명한, 눈에 잘 띄는"},{"chapter":"33 단원","word":"quantity","meaning":"양, 다수"},{"chapter":"33 단원","word":"reputation","meaning":"명성"},{"chapter":"33 단원","word":"significant","meaning":"중요한, 의미심장한"},{"chapter":"33 단원","word":"staple","meaning":"주식, 주요 산물, 철사 침; 주된"},{"chapter":"33 단원","word":"superb","meaning":"최고의"},{"chapter":"33 단원","word":"trivial","meaning":"사소한"},{"chapter":"33 단원","word":"unbeatable","meaning":"이길 수 없는, 더 이상 좋을 수 없는"},{"chapter":"33 단원","word":"bound","meaning":"~할 가능성이 큰, ~할 의무가 있는, 얽매인; 경계를 이루다"},{"chapter":"33 단원","word":"consequence","meaning":"결과, 중요함, 중대성"},{"chapter":"33 단원","word":"crucial","meaning":"중대한"},{"chapter":"33 단원","word":"foremost","meaning":"가장 중요한, 맨 앞에 위치한"},{"chapter":"34 단원","word":"odds","meaning":"가능성, 역경, 곤란"},{"chapter":"34 단원","word":"probability","meaning":"개연성, 확률"},{"chapter":"34 단원","word":"salient","meaning":"가장 중요한, 핵심적인"},{"chapter":"34 단원","word":"potentially","meaning":"어쩌면"},{"chapter":"34 단원","word":"stand out","meaning":"두드러져 보이다"},{"chapter":"34 단원","word":"duration","meaning":"지속되는 기간"},{"chapter":"34 단원","word":"immediate","meaning":"즉각적인, 가까운"},{"chapter":"34 단원","word":"imminent","meaning":"임박한"},{"chapter":"34 단원","word":"instantaneous","meaning":"즉각적인"},{"chapter":"34 단원","word":"last","meaning":"지속되다 / 마지막의, 가장 최근의"},{"chapter":"34 단원","word":"momentary","meaning":"순간적인"},{"chapter":"34 단원","word":"occurrent","meaning":"현재 일어나고 있는"},{"chapter":"34 단원","word":"outdated","meaning":"구식인"},{"chapter":"34 단원","word":"permanent","meaning":"영구적인"},{"chapter":"34 단원","word":"precede","meaning":"~에 앞서다"},{"chapter":"34 단원","word":"previous","meaning":"이전의"},{"chapter":"34 단원","word":"primitive","meaning":"원시 사회의"},{"chapter":"34 단원","word":"promptly","meaning":"지체 없이"},{"chapter":"34 단원","word":"session","meaning":"기간, 회의, 학년"},{"chapter":"34 단원","word":"sequence","meaning":"연속"},{"chapter":"34 단원","word":"simultaneous","meaning":"동시의"},{"chapter":"34 단원","word":"temporary","meaning":"일시적인"},{"chapter":"34 단원","word":"timely","meaning":"적시의, 시기에 알맞은"},{"chapter":"34 단원","word":"adolescence","meaning":"청소년기"},{"chapter":"34 단원","word":"ageing (aging)","meaning":"노화, 노령화 / 늙어가는, 낡아가는"},{"chapter":"34 단원","word":"current","meaning":"현재의, 통용되는; 흐름, 기류, 경향"},{"chapter":"34 단원","word":"cyclic","meaning":"순환하는, 주기적인"},{"chapter":"34 단원","word":"decade","meaning":"10년"},{"chapter":"34 단원","word":"infant","meaning":"유아; 초기(의)"},{"chapter":"34 단원","word":"initial","meaning":"처음의, 초기의; 이름의 첫 글자"},{"chapter":"34 단원","word":"longevity","meaning":"장수"},{"chapter":"34 단원","word":"occasion","meaning":"때, 경우, 행사, 이유; ~의 원인이 되다"},{"chapter":"34 단원","word":"premature","meaning":"너무 이른, 조산의"},{"chapter":"34 단원","word":"primeval","meaning":"태고의, 원시적인, 초기의"},{"chapter":"34 단원","word":"secondary","meaning":"이차적인, 중등교육의"},{"chapter":"34 단원","word":"subsequent","meaning":"그 다음의, 차후의"},{"chapter":"34 단원","word":"temporal","meaning":"속세의, 시간의, 일시적인"},{"chapter":"34 단원","word":"further","meaning":"(거리상으로) 더 멀리에; 추가적인"},{"chapter":"34 단원","word":"ahead","meaning":"앞으로"},{"chapter":"34 단원","word":"periodical","meaning":"주기적인"},{"chapter":"35 단원","word":"anxious","meaning":"불안해하는, 갈망하는"},{"chapter":"35 단원","word":"compassion","meaning":"연민, 동정심"},{"chapter":"35 단원","word":"concerned","meaning":"걱정하는, 관심이 있는"},{"chapter":"35 단원","word":"confusion","meaning":"혼란"},{"chapter":"35 단원","word":"depress","meaning":"우울하게 만들다, 침체시키다, 하락시키다"},{"chapter":"35 단원","word":"despair","meaning":"절망"},{"chapter":"35 단원","word":"disappoint","meaning":"실망시키다"},{"chapter":"35 단원","word":"disgrace","meaning":"불명예; ~를 치욕스럽게 하다"},{"chapter":"35 단원","word":"distress","meaning":"고통, 경기 침체; 괴롭히다"},{"chapter":"35 단원","word":"embarrass","meaning":"당황하게 하다"},{"chapter":"35 단원","word":"envious","meaning":"부러워하는"},{"chapter":"35 단원","word":"gloomy","meaning":"우울한, 침울한"},{"chapter":"35 단원","word":"grief","meaning":"비탄, 비통"},{"chapter":"35 단원","word":"hostility","meaning":"적대감"},{"chapter":"35 단원","word":"let down","meaning":"~를 실망시키다"},{"chapter":"35 단원","word":"mourn","meaning":"슬퍼하다"},{"chapter":"35 단원","word":"panic","meaning":"공포; 겁에 질려 당황하다"},{"chapter":"35 단원","word":"perplex","meaning":"당혹하게 하다"},{"chapter":"35 단원","word":"rage","meaning":"분노"},{"chapter":"35 단원","word":"repel","meaning":"격퇴하다, 혐오감을 느끼게 하다"},{"chapter":"35 단원","word":"repulsive","meaning":"역겨운"},{"chapter":"35 단원","word":"resent","meaning":"분개하다"},{"chapter":"35 단원","word":"sorrow","meaning":"슬픔"},{"chapter":"35 단원","word":"strain","meaning":"부담; 긴장시키다"},{"chapter":"35 단원","word":"tedious","meaning":"지루한"},{"chapter":"35 단원","word":"terrify","meaning":"무섭게 하다"},{"chapter":"35 단원","word":"tremble","meaning":"떨다"},{"chapter":"35 단원","word":"ashamed","meaning":"부끄러운"},{"chapter":"35 단원","word":"aversion","meaning":"아주 싫어함, 혐오감"},{"chapter":"35 단원","word":"awkward","meaning":"불편한, 곤란한, 서투른"},{"chapter":"35 단원","word":"furious","meaning":"몹시 화가 난, 맹렬한"},{"chapter":"35 단원","word":"uneasiness","meaning":"불쾌감, 불안"},{"chapter":"35 단원","word":"clutter","meaning":"혼란, 어수선함"},{"chapter":"35 단원","word":"annoyance","meaning":"불쾌감"},{"chapter":"35 단원","word":"amuse","meaning":"즐겁게 하다"},{"chapter":"35 단원","word":"beneficial","meaning":"유익한"},{"chapter":"35 단원","word":"brilliant","meaning":"훌륭한"},{"chapter":"35 단원","word":"comfort","meaning":"위안; 위로하다"},{"chapter":"35 단원","word":"delightful","meaning":"정말 기분 좋은"},{"chapter":"35 단원","word":"echo","meaning":"공명, 울림; 울리다"},{"chapter":"36 단원","word":"fabulous","meaning":"멋진"},{"chapter":"36 단원","word":"impress","meaning":"깊은 인상을 주다"},{"chapter":"36 단원","word":"incredible","meaning":"믿기 힘든"},{"chapter":"36 단원","word":"lively","meaning":"활기 넘치는"},{"chapter":"36 단원","word":"marvel","meaning":"경이; 경탄하다"},{"chapter":"36 단원","word":"pity","meaning":"불쌍히 여김"},{"chapter":"36 단원","word":"pleasant","meaning":"쾌적한, 즐거운, 상냥한"},{"chapter":"36 단원","word":"proud","meaning":"자랑스러운, 오만한"},{"chapter":"36 단원","word":"satisfaction","meaning":"만족(감)"},{"chapter":"36 단원","word":"thrill","meaning":"황홀감; 설레게 하다"},{"chapter":"36 단원","word":"appealing","meaning":"매력적인"},{"chapter":"36 단원","word":"abrupt","meaning":"돌연한, 퉁명스러운"},{"chapter":"36 단원","word":"absurd","meaning":"터무니없는"},{"chapter":"36 단원","word":"arrogance","meaning":"오만"},{"chapter":"36 단원","word":"blunt","meaning":"무딘, 직설적인"},{"chapter":"36 단원","word":"brutal","meaning":"잔혹한"},{"chapter":"36 단원","word":"contempt","meaning":"경멸"},{"chapter":"36 단원","word":"disgust","meaning":"혐오"},{"chapter":"36 단원","word":"fierce","meaning":"격렬한, 사나운"},{"chapter":"36 단원","word":"immoral","meaning":"비도덕적인"},{"chapter":"36 단원","word":"impatient","meaning":"조급한"},{"chapter":"36 단원","word":"indulgence","meaning":"탐닉, 관대함"},{"chapter":"36 단원","word":"naughty","meaning":"버릇없는"},{"chapter":"36 단원","word":"outrage","meaning":"격분"},{"chapter":"36 단원","word":"pessimistic","meaning":"비관적인"},{"chapter":"36 단원","word":"reckless","meaning":"무모한"},{"chapter":"36 단원","word":"sarcasm","meaning":"비꼼, 빈정거림"},{"chapter":"36 단원","word":"selfish","meaning":"이기적인"},{"chapter":"36 단원","word":"skeptical","meaning":"의심 많은"},{"chapter":"36 단원","word":"stubborn","meaning":"완고한"},{"chapter":"36 단원","word":"timid","meaning":"소심한"},{"chapter":"36 단원","word":"wickedness","meaning":"사악함"},{"chapter":"36 단원","word":"aloof","meaning":"냉담한"},{"chapter":"36 단원","word":"clumsy","meaning":"어설픈, 서투른"},{"chapter":"36 단원","word":"disapprove","meaning":"못마땅해하다"},{"chapter":"36 단원","word":"harsh","meaning":"가혹한, 혹독한"},{"chapter":"36 단원","word":"hasty","meaning":"서두르는, 성급한"},{"chapter":"36 단원","word":"indifferent","meaning":"무관심한"},{"chapter":"36 단원","word":"infamous","meaning":"악명 높은"},{"chapter":"36 단원","word":"messy","meaning":"지저분한"},{"chapter":"37 단원","word":"peril","meaning":"위험"},{"chapter":"37 단원","word":"savage","meaning":"야만적인"},{"chapter":"37 단원","word":"starve","meaning":"굶주리다"},{"chapter":"37 단원","word":"tiresome","meaning":"지루한, 성가신"},{"chapter":"37 단원","word":"starvation","meaning":"기아"},{"chapter":"37 단원","word":"crude","meaning":"투박한"},{"chapter":"37 단원","word":"addiction","meaning":"중독"},{"chapter":"37 단원","word":"scarcely","meaning":"거의 ~않다"},{"chapter":"37 단원","word":"vacancy","meaning":"공석"},{"chapter":"37 단원","word":"irreversibly","meaning":"되돌릴 수 없게"},{"chapter":"37 단원","word":"falsehood","meaning":"거짓말"},{"chapter":"37 단원","word":"unliterate","meaning":"읽고 쓸 줄 모르는"},{"chapter":"37 단원","word":"inconsistent with","meaning":"~과 일치하지 않는"},{"chapter":"37 단원","word":"criticism","meaning":"비판"},{"chapter":"37 단원","word":"unglamorous","meaning":"매력 없는"},{"chapter":"37 단원","word":"unsatisfactory","meaning":"만족스럽지 못한"},{"chapter":"37 단원","word":"chaotic","meaning":"혼란스러운"},{"chapter":"37 단원","word":"adore","meaning":"숭배하다"},{"chapter":"37 단원","word":"aid","meaning":"돕다; 도움"},{"chapter":"37 단원","word":"altruistic","meaning":"이타적인"},{"chapter":"37 단원","word":"benevolent","meaning":"자비로운"},{"chapter":"37 단원","word":"bold","meaning":"용감한, 선명한"},{"chapter":"37 단원","word":"candid","meaning":"솔직한"},{"chapter":"37 단원","word":"cautious","meaning":"조심스러운"},{"chapter":"37 단원","word":"courageous","meaning":"용감한"},{"chapter":"37 단원","word":"delicate","meaning":"연약한, 섬세한"},{"chapter":"37 단원","word":"diligent","meaning":"근면한"},{"chapter":"37 단원","word":"eager","meaning":"열심인"},{"chapter":"37 단원","word":"earnest","meaning":"성실한"},{"chapter":"37 단원","word":"entertain","meaning":"즐겁게 하다"},{"chapter":"37 단원","word":"enthusiastic","meaning":"열렬한"},{"chapter":"37 단원","word":"esteem","meaning":"존중"},{"chapter":"37 단원","word":"favorable","meaning":"호의적인, 유리한"},{"chapter":"37 단원","word":"generosity","meaning":"너그러움, 관대함"},{"chapter":"37 단원","word":"gorgeous","meaning":"아주 멋진"},{"chapter":"37 단원","word":"hospitality","meaning":"환대"},{"chapter":"37 단원","word":"imaginative","meaning":"상상력이 풍부한"},{"chapter":"37 단원","word":"mercy","meaning":"자비"},{"chapter":"37 단원","word":"modest","meaning":"겸손한"},{"chapter":"37 단원","word":"morale","meaning":"사기"},{"chapter":"38 단원","word":"passionate","meaning":"열정적인"},{"chapter":"38 단원","word":"patient","meaning":"참을성 있는; 환자"},{"chapter":"38 단원","word":"plain","meaning":"솔직한, 평지"},{"chapter":"38 단원","word":"prudent","meaning":"신중한"},{"chapter":"38 단원","word":"rigorous","meaning":"엄격한"},{"chapter":"38 단원","word":"serious","meaning":"진지한, 심각한"},{"chapter":"38 단원","word":"sincere","meaning":"진실된"},{"chapter":"38 단원","word":"spontaneous","meaning":"자발적인, 무의식적인"},{"chapter":"38 단원","word":"strict","meaning":"엄격한"},{"chapter":"38 단원","word":"tolerant","meaning":"관대한, 내성이 있는"},{"chapter":"38 단원","word":"vanity","meaning":"허영심"},{"chapter":"38 단원","word":"vigorous","meaning":"활발한"},{"chapter":"38 단원","word":"virtue","meaning":"미덕, 장점"},{"chapter":"38 단원","word":"witty","meaning":"재치 있는"},{"chapter":"38 단원","word":"athletic","meaning":"탄탄한, 육상의"},{"chapter":"38 단원","word":"courtesy","meaning":"공손함, 정중함"},{"chapter":"38 단원","word":"faithful","meaning":"충실한"},{"chapter":"38 단원","word":"fond","meaning":"애정을 느끼는"},{"chapter":"38 단원","word":"forthright","meaning":"솔직한"},{"chapter":"38 단원","word":"gentleness","meaning":"상냥함, 관대함"},{"chapter":"38 단원","word":"industrious","meaning":"근면한, 부지런한"},{"chapter":"38 단원","word":"leisurely","meaning":"한가한, 여유로운"},{"chapter":"38 단원","word":"loyalty","meaning":"충성(심)"},{"chapter":"38 단원","word":"mighty","meaning":"강력한"},{"chapter":"38 단원","word":"neat","meaning":"정돈된, 단정한"},{"chapter":"38 단원","word":"proficient","meaning":"능숙한"},{"chapter":"38 단원","word":"reassure","meaning":"안심시키다"},{"chapter":"38 단원","word":"robust","meaning":"탄탄한"},{"chapter":"38 단원","word":"self-contained","meaning":"자족적인, 자립하는"},{"chapter":"38 단원","word":"tender","meaning":"상냥한, 연약한"},{"chapter":"38 단원","word":"vibrant","meaning":"활기찬, 생기가 넘치는"},{"chapter":"38 단원","word":"ambitious","meaning":"야심 있는"},{"chapter":"38 단원","word":"rough","meaning":"고르지 않은, 거친"},{"chapter":"38 단원","word":"resourceful","meaning":"도움이 되는"},{"chapter":"38 단원","word":"reliable","meaning":"믿을 수 있는"},{"chapter":"38 단원","word":"humanize","meaning":"인간화하다"},{"chapter":"38 단원","word":"humanitarian","meaning":"인도주의적인"},{"chapter":"38 단원","word":"self-efficacy","meaning":"자기 효능감"},{"chapter":"38 단원","word":"pleasurable","meaning":"기분 좋은"},{"chapter":"38 단원","word":"morality","meaning":"도덕"},{"chapter":"39 단원","word":"conducive","meaning":"도움이 되는"},{"chapter":"39 단원","word":"credibility","meaning":"신뢰성"},{"chapter":"39 단원","word":"sound","meaning":"타당한"},{"chapter":"39 단원","word":"dedicated","meaning":"전용의"},{"chapter":"39 단원","word":"affective","meaning":"감정적인"},{"chapter":"39 단원","word":"aspect","meaning":"측면, 양상"},{"chapter":"39 단원","word":"autonomous","meaning":"독립된"},{"chapter":"39 단원","word":"available","meaning":"이용할 수 있는"},{"chapter":"39 단원","word":"barren","meaning":"불모의, 메마른"},{"chapter":"39 단원","word":"casual","meaning":"우연의, 무관심한"},{"chapter":"39 단원","word":"essential","meaning":"필수적인, 본질적인"},{"chapter":"39 단원","word":"exotic","meaning":"이국적인"},{"chapter":"39 단원","word":"fix","meaning":"고치다"},{"chapter":"39 단원","word":"flexible","meaning":"구부러지기 쉬운, 융통성 있는"},{"chapter":"39 단원","word":"flush","meaning":"얼굴이 붉어지다"},{"chapter":"39 단원","word":"fragile","meaning":"연약한"},{"chapter":"39 단원","word":"immortal","meaning":"죽지 않는"},{"chapter":"39 단원","word":"inevitable","meaning":"필연적인"},{"chapter":"39 단원","word":"ingenuity","meaning":"창의력"},{"chapter":"39 단원","word":"intellect","meaning":"지능"},{"chapter":"39 단원","word":"invisible","meaning":"눈에 보이지 않는"},{"chapter":"39 단원","word":"keen","meaning":"열망하는, 강한, 날카로운"},{"chapter":"39 단원","word":"lethal","meaning":"치명적인"},{"chapter":"39 단원","word":"linear","meaning":"직선의"},{"chapter":"39 단원","word":"masculine","meaning":"남자의"},{"chapter":"39 단원","word":"notorious","meaning":"악명 높은"},{"chapter":"39 단원","word":"objective","meaning":"객관적인; 목적"},{"chapter":"39 단원","word":"odd","meaning":"이상한"},{"chapter":"39 단원","word":"personality","meaning":"성격"},{"chapter":"39 단원","word":"practicable","meaning":"실행할 수 있는"},{"chapter":"39 단원","word":"predisposition","meaning":"성향"},{"chapter":"39 단원","word":"static","meaning":"고정된"},{"chapter":"39 단원","word":"supernatural","meaning":"초자연적인"},{"chapter":"39 단원","word":"swift","meaning":"신속한"},{"chapter":"39 단원","word":"temperate","meaning":"온화한, 차분한"},{"chapter":"39 단원","word":"tip","meaning":"봉사료, 뾰족한 끝; 기울어지다"},{"chapter":"39 단원","word":"trait","meaning":"특성, 형질"},{"chapter":"39 단원","word":"transparent","meaning":"투명한"},{"chapter":"39 단원","word":"utility","meaning":"유용성, 공익사업"},{"chapter":"39 단원","word":"versatile","meaning":"다용도의"},{"chapter":"40 단원","word":"alert","meaning":"기민한, 경계하는"},{"chapter":"40 단원","word":"anonymous","meaning":"익명의"},{"chapter":"40 단원","word":"extrovert","meaning":"외향적인 사람"},{"chapter":"40 단원","word":"hollow","meaning":"(속이) 빈, 움푹 꺼진"},{"chapter":"40 단원","word":"naive","meaning":"순진한"},{"chapter":"40 단원","word":"ostensibly","meaning":"표면적으로"},{"chapter":"40 단원","word":"painstaking","meaning":"공들인"},{"chapter":"40 단원","word":"phobia","meaning":"공포증"},{"chapter":"40 단원","word":"portable","meaning":"휴대가 쉬운"},{"chapter":"40 단원","word":"solitary","meaning":"혼자의, 유일한"},{"chapter":"40 단원","word":"steep","meaning":"가파른, 급격한"},{"chapter":"40 단원","word":"streamline","meaning":"유선형으로 하다, 간소화하다"},{"chapter":"40 단원","word":"thorough","meaning":"빈틈없는, 철저한"},{"chapter":"40 단원","word":"typical","meaning":"전형적인"},{"chapter":"40 단원","word":"unconditional","meaning":"무조건적인"},{"chapter":"40 단원","word":"disparate","meaning":"이질적인 (본질적으로 다른)"},{"chapter":"40 단원","word":"predominant","meaning":"주된, 두드러진"},{"chapter":"40 단원","word":"principle","meaning":"원칙"},{"chapter":"40 단원","word":"merely","meaning":"한낱, 그저, 단지"},{"chapter":"40 단원","word":"individuality","meaning":"개성"},{"chapter":"40 단원","word":"similarity","meaning":"유사성"},{"chapter":"40 단원","word":"identical","meaning":"똑같은"},{"chapter":"40 단원","word":"upfront","meaning":"솔직한, 선불의"},{"chapter":"40 단원","word":"irresistible","meaning":"저항할 수 없는"},{"chapter":"40 단원","word":"signature","meaning":"특징; 서명"},{"chapter":"40 단원","word":"dramatical","meaning":"극적인"},{"chapter":"40 단원","word":"accuse","meaning":"고발하다"},{"chapter":"40 단원","word":"attorney","meaning":"변호사"},{"chapter":"40 단원","word":"condemn","meaning":"비난하다, 선고하다"},{"chapter":"40 단원","word":"conscience","meaning":"양심"},{"chapter":"40 단원","word":"convict","meaning":"유죄를 선고하다; 죄수"},{"chapter":"40 단원","word":"criminal","meaning":"범죄의; 범인"},{"chapter":"40 단원","word":"deserve","meaning":"~을 받아 마땅하다"},{"chapter":"40 단원","word":"doubt","meaning":"의심; 의심하다"},{"chapter":"40 단원","word":"enact","meaning":"제정하다"},{"chapter":"40 단원","word":"fraud","meaning":"사기, 사기꾼"},{"chapter":"40 단원","word":"guilt","meaning":"유죄, 죄책감"},{"chapter":"40 단원","word":"infringe","meaning":"위반하다, 제한하다"},{"chapter":"40 단원","word":"injure","meaning":"상처를 입히다"},{"chapter":"40 단원","word":"jury","meaning":"배심원단"},{"chapter":"41 단원","word":"legislate","meaning":"법률을 제정하다"},{"chapter":"41 단원","word":"liable","meaning":"책임져야 할, 하기 쉬운"},{"chapter":"41 단원","word":"norm","meaning":"표준, 규범"},{"chapter":"41 단원","word":"oath","meaning":"맹세"},{"chapter":"41 단원","word":"oblige","meaning":"의무화하다, 돕다"},{"chapter":"41 단원","word":"patent","meaning":"특허권"},{"chapter":"41 단원","word":"penalize","meaning":"불리하게 만들다, 벌칙을 부과하다"},{"chapter":"41 단원","word":"prosecute","meaning":"기소하다"},{"chapter":"41 단원","word":"punish","meaning":"처벌하다"},{"chapter":"41 단원","word":"sue","meaning":"고소하다"},{"chapter":"41 단원","word":"suspect","meaning":"의심하다; 용의자"},{"chapter":"41 단원","word":"threaten","meaning":"협박하다"},{"chapter":"41 단원","word":"trial","meaning":"재판, 시험"},{"chapter":"41 단원","word":"verify","meaning":"입증하다, 증명하다"},{"chapter":"41 단원","word":"vicious","meaning":"잔인한"},{"chapter":"41 단원","word":"victim","meaning":"희생자"},{"chapter":"41 단원","word":"violate","meaning":"위반하다, 침해하다"},{"chapter":"41 단원","word":"witness","meaning":"목격자; 목격하다"},{"chapter":"41 단원","word":"wound","meaning":"상처; 상처를 입히다"},{"chapter":"41 단원","word":"court","meaning":"법정"},{"chapter":"41 단원","word":"cue","meaning":"신호, 단서, 시작점"},{"chapter":"41 단원","word":"forge","meaning":"위조하다, 구축하다"},{"chapter":"41 단원","word":"fine","meaning":"벌금; 벌금을 부과하다; 훌륭한"},{"chapter":"41 단원","word":"incident","meaning":"사건"},{"chapter":"41 단원","word":"jurisdiction","meaning":"관할권, 사법권"},{"chapter":"41 단원","word":"lawful","meaning":"법이 허용하는, 합법적인"},{"chapter":"41 단원","word":"lawsuit","meaning":"소송"},{"chapter":"41 단원","word":"legal","meaning":"법률과 관련된, 합법적인"},{"chapter":"41 단원","word":"murder","meaning":"살인; 살해하다"},{"chapter":"41 단원","word":"testimony","meaning":"증거, 증언"},{"chapter":"41 단원","word":"judicial","meaning":"사법적인"},{"chapter":"41 단원","word":"defendant","meaning":"피고"},{"chapter":"41 단원","word":"innocent","meaning":"무죄인, 결백한"},{"chapter":"41 단원","word":"advocate","meaning":"지지하다; 옹호자"},{"chapter":"41 단원","word":"agenda","meaning":"의제, 예정표"},{"chapter":"41 단원","word":"anarchy","meaning":"무정부 상태"},{"chapter":"41 단원","word":"aristocracy","meaning":"귀족 계층"},{"chapter":"41 단원","word":"bureaucracy","meaning":"관료주의"},{"chapter":"41 단원","word":"campaign","meaning":"캠페인, 군사 작전; 캠페인을 벌이다"},{"chapter":"41 단원","word":"candidate","meaning":"후보자"},{"chapter":"42 단원","word":"cite","meaning":"인용하다"},{"chapter":"42 단원","word":"civil","meaning":"시민의, 정중한"},{"chapter":"42 단원","word":"colony","meaning":"식민지, 군집"},{"chapter":"42 단원","word":"communism","meaning":"공산주의"},{"chapter":"42 단원","word":"congress","meaning":"회의, 의회"},{"chapter":"42 단원","word":"conspire","meaning":"음모를 꾸미다"},{"chapter":"42 단원","word":"cover","meaning":"다루다, 취재하다"},{"chapter":"42 단원","word":"council","meaning":"의회"},{"chapter":"42 단원","word":"delegate","meaning":"위임하다; 대표자"},{"chapter":"42 단원","word":"democracy","meaning":"민주주의"},{"chapter":"42 단원","word":"elect","meaning":"선출하다"},{"chapter":"42 단원","word":"faculty","meaning":"능력, 교수진"},{"chapter":"42 단원","word":"federal","meaning":"연방의"},{"chapter":"42 단원","word":"implement","meaning":"시행하다"},{"chapter":"42 단원","word":"monarchy","meaning":"군주제"},{"chapter":"42 단원","word":"parliament","meaning":"의회"},{"chapter":"42 단원","word":"party","meaning":"정당, 당사자"},{"chapter":"42 단원","word":"politics","meaning":"정치"},{"chapter":"42 단원","word":"poll","meaning":"여론 조사, 투표; 투표하다"},{"chapter":"42 단원","word":"propaganda","meaning":"선전"},{"chapter":"42 단원","word":"republic","meaning":"공화국"},{"chapter":"42 단원","word":"sovereignty","meaning":"통치권"},{"chapter":"42 단원","word":"tyrannical","meaning":"폭정의"},{"chapter":"42 단원","word":"autocratic","meaning":"독재적인"},{"chapter":"42 단원","word":"endorse","meaning":"지지하다, (상품을) 홍보하다"},{"chapter":"42 단원","word":"proponent","meaning":"지지자"},{"chapter":"42 단원","word":"regime","meaning":"제도, 체제, 정권"},{"chapter":"42 단원","word":"lobby","meaning":"로비를 하다"},{"chapter":"42 단원","word":"diplomacy","meaning":"외교"},{"chapter":"42 단원","word":"afford","meaning":"여유가 되다, 제공하다"},{"chapter":"42 단원","word":"bargain","meaning":"할인 상품; 협상하다"},{"chapter":"42 단원","word":"bid","meaning":"입찰, 노력; 값을 부르다"},{"chapter":"42 단원","word":"charge","meaning":"요금, 혐의, 책임; 청구하다"},{"chapter":"42 단원","word":"commercial","meaning":"상업의; 광고"},{"chapter":"42 단원","word":"costly","meaning":"값비싼"},{"chapter":"42 단원","word":"credit","meaning":"신용, 매출, 공로; 입금하다"},{"chapter":"42 단원","word":"deduct","meaning":"공제하다"},{"chapter":"42 단원","word":"expend","meaning":"쏟다, 소비하다"},{"chapter":"42 단원","word":"figure","meaning":"숫자, 인물; 중요하다, 생각하다"},{"chapter":"42 단원","word":"heritage","meaning":"유산"},{"chapter":"43 단원","word":"monopoly","meaning":"독점"},{"chapter":"43 단원","word":"precious","meaning":"귀중한, 소중한"},{"chapter":"43 단원","word":"property","meaning":"재산, 부동산, 속성"},{"chapter":"43 단원","word":"subsidize","meaning":"보조금을 주다"},{"chapter":"43 단원","word":"wage","meaning":"임금"},{"chapter":"43 단원","word":"worth","meaning":"가치; ~의 가치가 있는"},{"chapter":"43 단원","word":"account","meaning":"계좌, 장부, 설명; 간주하다"},{"chapter":"43 단원","word":"auction","meaning":"경매; 경매하다"},{"chapter":"43 단원","word":"bankrupt","meaning":"파산한"},{"chapter":"43 단원","word":"borrow","meaning":"빌리다"},{"chapter":"43 단원","word":"budget","meaning":"예산"},{"chapter":"43 단원","word":"capital","meaning":"자본, 수도"},{"chapter":"43 단원","word":"commodity","meaning":"상품"},{"chapter":"43 단원","word":"consume","meaning":"소비하다, 섭취하다"},{"chapter":"43 단원","word":"currency","meaning":"통화, 통용"},{"chapter":"43 단원","word":"debt","meaning":"빚"},{"chapter":"43 단원","word":"employ","meaning":"이용하다, 고용하다"},{"chapter":"43 단원","word":"exclusive","meaning":"독점적인"},{"chapter":"43 단원","word":"export","meaning":"수출; 수출하다"},{"chapter":"43 단원","word":"falsify","meaning":"위조하다"},{"chapter":"43 단원","word":"financial","meaning":"금융의"},{"chapter":"43 단원","word":"frugal","meaning":"절약하는"},{"chapter":"43 단원","word":"fund","meaning":"기금; 기금을 대다"},{"chapter":"43 단원","word":"import","meaning":"수입; 수입하다"},{"chapter":"43 단원","word":"industrialize","meaning":"산업화하다"},{"chapter":"43 단원","word":"inflation","meaning":"물가 상승"},{"chapter":"43 단원","word":"interest","meaning":"이자, 이익, 관심; 흥미를 주다"},{"chapter":"43 단원","word":"invest","meaning":"투자하다"},{"chapter":"43 단원","word":"lend","meaning":"빌려주다"},{"chapter":"43 단원","word":"loan","meaning":"대출; 빌려주다"},{"chapter":"43 단원","word":"materialism","meaning":"물질주의"},{"chapter":"43 단원","word":"merchandise","meaning":"물품; 판매하다"},{"chapter":"43 단원","word":"monetary","meaning":"통화의"},{"chapter":"43 단원","word":"poverty","meaning":"가난"},{"chapter":"43 단원","word":"profit","meaning":"이익"},{"chapter":"43 단원","word":"recession","meaning":"경기 후퇴, 물러남"},{"chapter":"43 단원","word":"refund","meaning":"환불; 환불하다"},{"chapter":"43 단원","word":"rent","meaning":"임대료; 임대하다"},{"chapter":"43 단원","word":"retail","meaning":"소매; 소매하다"},{"chapter":"43 단원","word":"share","meaning":"지분, 몫; 공유하다"},{"chapter":"44 단원","word":"stock","meaning":"재고품, 주식; 비축하다"},{"chapter":"44 단원","word":"transaction","meaning":"거래, 처리"},{"chapter":"44 단원","word":"trend","meaning":"경향"},{"chapter":"44 단원","word":"vend","meaning":"팔다"},{"chapter":"44 단원","word":"agent","meaning":"대리인, 중개인, 행위자"},{"chapter":"44 단원","word":"bill","meaning":"계산서, 법안; 청구하다"},{"chapter":"44 단원","word":"corporate","meaning":"기업의, 공동의"},{"chapter":"44 단원","word":"crisis","meaning":"위기"},{"chapter":"44 단원","word":"deficit","meaning":"적자"},{"chapter":"44 단원","word":"enterprise","meaning":"기업, 회사"},{"chapter":"44 단원","word":"entrepreneur","meaning":"사업가, 기업가"},{"chapter":"44 단원","word":"expense","meaning":"비용"},{"chapter":"44 단원","word":"heir","meaning":"상속인"},{"chapter":"44 단원","word":"lease","meaning":"임대차 계약; 임대하다"},{"chapter":"44 단원","word":"peasant","meaning":"소작농, 소수입 농희"},{"chapter":"44 단원","word":"revenue","meaning":"수익, 수입"},{"chapter":"44 단원","word":"tenant","meaning":"세입자"},{"chapter":"44 단원","word":"venture","meaning":"(위험을 무릅쓰고) 하다; 모험적 시도"},{"chapter":"44 단원","word":"wealth","meaning":"부, 재산, 풍부함"},{"chapter":"44 단원","word":"personnel","meaning":"인사, 인원"},{"chapter":"44 단원","word":"workplace","meaning":"직장, 업무 현장"},{"chapter":"44 단원","word":"marketable","meaning":"시장성이 있는"},{"chapter":"44 단원","word":"productivity","meaning":"생산성"},{"chapter":"44 단원","word":"retiree","meaning":"은퇴자, 퇴직자"},{"chapter":"44 단원","word":"purchase","meaning":"구매; 구매하다"},{"chapter":"44 단원","word":"outlet","meaning":"할인점"},{"chapter":"44 단원","word":"better off","meaning":"형편이 더 나은, 유복한"},{"chapter":"44 단원","word":"bundle","meaning":"다발"},{"chapter":"44 단원","word":"aesthetic","meaning":"심미적인"},{"chapter":"44 단원","word":"anecdote","meaning":"일화"},{"chapter":"44 단원","word":"auditorium","meaning":"객석, 강당"},{"chapter":"44 단원","word":"biography","meaning":"전기"},{"chapter":"44 단원","word":"contemporary","meaning":"동시대의, 현대의"},{"chapter":"44 단원","word":"ethnic","meaning":"인종의, 민족의"},{"chapter":"44 단원","word":"fable","meaning":"우화"},{"chapter":"44 단원","word":"genuine","meaning":"진품의"},{"chapter":"44 단원","word":"literacy","meaning":"글을 읽고 쓸 줄 아는 능력"},{"chapter":"44 단원","word":"literal","meaning":"문자 그대로의, 상상력이 부족한"},{"chapter":"44 단원","word":"literary","meaning":"문학의"},{"chapter":"44 단원","word":"masterpiece","meaning":"걸작"},{"chapter":"45 단원","word":"parable","meaning":"우화, 비유"},{"chapter":"45 단원","word":"perspective","meaning":"관점, 균형감, 원근법"},{"chapter":"45 단원","word":"plot","meaning":"구성, 음모, 부지; 음모하다, 표시하다"},{"chapter":"45 단원","word":"poetry","meaning":"시, 우아함"},{"chapter":"45 단원","word":"prose","meaning":"산문"},{"chapter":"45 단원","word":"recital","meaning":"발표회"},{"chapter":"45 단원","word":"scenery","meaning":"풍경"},{"chapter":"45 단원","word":"spectator","meaning":"관중"},{"chapter":"45 단원","word":"transcribe","meaning":"기록하다"},{"chapter":"45 단원","word":"ambassador","meaning":"대사"},{"chapter":"45 단원","word":"architecture","meaning":"건축, 건축학"},{"chapter":"45 단원","word":"carnivorous","meaning":"육식의"},{"chapter":"45 단원","word":"commission","meaning":"위원회; 의뢰하다"},{"chapter":"45 단원","word":"culinary","meaning":"요리의, 음식의"},{"chapter":"45 단원","word":"emblem","meaning":"상징"},{"chapter":"45 단원","word":"formal","meaning":"격식을 차린, 공식적인, 형식상의"},{"chapter":"45 단원","word":"humanity","meaning":"인류, 인간, 인간성"},{"chapter":"45 단원","word":"means","meaning":"수단, 방법, 돈, 재력, 수입"},{"chapter":"45 단원","word":"mechanism","meaning":"방법, 메커니즘, 구조, 기제"},{"chapter":"45 단원","word":"milestone","meaning":"획기적인 사건, 이정표"},{"chapter":"45 단원","word":"offspring","meaning":"자식, 자손"},{"chapter":"45 단원","word":"organic","meaning":"유기농의, 유기체의, 유기적인, 조직적인"},{"chapter":"45 단원","word":"racial","meaning":"인종의, 민족의"},{"chapter":"45 단원","word":"repertoire","meaning":"목록"},{"chapter":"45 단원","word":"spatial","meaning":"공간적인, 공간의"},{"chapter":"45 단원","word":"status","meaning":"신분, 지위, 상황, 상태"},{"chapter":"45 단원","word":"supporting","meaning":"조연의, 지지하는, 뒷받침하는"},{"chapter":"45 단원","word":"tactic","meaning":"전략, 전술"},{"chapter":"45 단원","word":"tune","meaning":"곡; 음을 맞추다, 조정하다"},{"chapter":"45 단원","word":"vehicle","meaning":"차량, 수단"},{"chapter":"45 단원","word":"vocation","meaning":"천직, 소명 의식"},{"chapter":"45 단원","word":"welfare","meaning":"안녕, 행복, 복지"},{"chapter":"45 단원","word":"worldly","meaning":"세속적인, 생활의, 세상 경험이 많은"},{"chapter":"45 단원","word":"collectively","meaning":"집합적으로"},{"chapter":"45 단원","word":"fictional","meaning":"허구의, 소설의"},{"chapter":"45 단원","word":"artefact","meaning":"인공물"},{"chapter":"45 단원","word":"scholar","meaning":"학자"},{"chapter":"45 단원","word":"fictionalize","meaning":"허구화하다, 소설화(영화화)하다"},{"chapter":"45 단원","word":"curriculum","meaning":"교육과정"},{"chapter":"45 단원","word":"ancient","meaning":"고대의, 아주 오래된"},{"chapter":"46 단원","word":"antique","meaning":"귀중한 골동품"},{"chapter":"46 단원","word":"archaeology","meaning":"고고학"},{"chapter":"46 단원","word":"chronological","meaning":"연대순의"},{"chapter":"46 단원","word":"doctrine","meaning":"교리"},{"chapter":"46 단원","word":"dynasty","meaning":"왕조"},{"chapter":"46 단원","word":"holy","meaning":"신성한"},{"chapter":"46 단원","word":"imperial","meaning":"제국의"},{"chapter":"46 단원","word":"indigenous","meaning":"토착의"},{"chapter":"46 단원","word":"legacy","meaning":"유산"},{"chapter":"46 단원","word":"medieval","meaning":"중세의"},{"chapter":"46 단원","word":"monk","meaning":"수도자"},{"chapter":"46 단원","word":"monumental","meaning":"기념비적인"},{"chapter":"46 단원","word":"myth","meaning":"신화, 근거 없는 믿음"},{"chapter":"46 단원","word":"preach","meaning":"설교하다"},{"chapter":"46 단원","word":"persecute","meaning":"박해하다"},{"chapter":"46 단원","word":"priest","meaning":"성직자"},{"chapter":"46 단원","word":"reign","meaning":"통치 기간; 다스리다, 군림하다"},{"chapter":"46 단원","word":"religious","meaning":"종교의, 독실한"},{"chapter":"46 단원","word":"ruin","meaning":"망치다, 폐허로 만들다; 잔해, 붕괴"},{"chapter":"46 단원","word":"sacred","meaning":"성스러운"},{"chapter":"46 단원","word":"succeed","meaning":"뒤를 잇다, 성공하다"},{"chapter":"46 단원","word":"throne","meaning":"왕위"},{"chapter":"46 단원","word":"worship","meaning":"예배, 숭배; 예배하다"},{"chapter":"46 단원","word":"aboriginal","meaning":"원주민의, 토착의"},{"chapter":"46 단원","word":"ancestor","meaning":"조상"},{"chapter":"46 단원","word":"archive","meaning":"기록 보관소; 기록 보관소에 보관하다"},{"chapter":"46 단원","word":"centralize","meaning":"중앙집권화하다"},{"chapter":"46 단원","word":"continent","meaning":"대륙"},{"chapter":"46 단원","word":"divine","meaning":"신의, 신성한, 아주 훌륭한; 알다, 예측하다"},{"chapter":"46 단원","word":"empirical","meaning":"경험에 의거한, 실증적인"},{"chapter":"46 단원","word":"excavate","meaning":"발굴하다, (묻힌 것을) 파내다"},{"chapter":"46 단원","word":"native","meaning":"토착의, 원주민의, 타고난"},{"chapter":"46 단원","word":"patriotic","meaning":"애국적인"},{"chapter":"46 단원","word":"prehistoric","meaning":"선사 시대의"},{"chapter":"46 단원","word":"primate","meaning":"영장류"},{"chapter":"46 단원","word":"province","meaning":"주, 도, 시골, 지방, 분야"},{"chapter":"46 단원","word":"ritualize","meaning":"의례적으로 하다"},{"chapter":"46 단원","word":"secular","meaning":"세속적인, 일반 대중들 속에 사는"},{"chapter":"46 단원","word":"terrain","meaning":"지형, 지역"},{"chapter":"46 단원","word":"tribal","meaning":"부족의, 종족의"},{"chapter":"47 단원","word":"wilderness","meaning":"황야, 황무지"},{"chapter":"47 단원","word":"anchor","meaning":"닻; 정박하다"},{"chapter":"47 단원","word":"preindustrial","meaning":"산업화 이전의"},{"chapter":"47 단원","word":"tradition","meaning":"전통"},{"chapter":"47 단원","word":"fossil","meaning":"화석"},{"chapter":"47 단원","word":"religion","meaning":"종교, 매우 중요한 것"},{"chapter":"47 단원","word":"forefather","meaning":"선조, 조상"},{"chapter":"47 단원","word":"spiritual","meaning":"영적인, 종교의"},{"chapter":"47 단원","word":"missionary","meaning":"선교사"},{"chapter":"47 단원","word":"nomadic","meaning":"유목의, 방랑의"},{"chapter":"47 단원","word":"acoustic","meaning":"청각의"},{"chapter":"47 단원","word":"altitude","meaning":"고도"},{"chapter":"47 단원","word":"anatomy","meaning":"해부(학)"},{"chapter":"47 단원","word":"astronomy","meaning":"천문학"},{"chapter":"47 단원","word":"atmosphere","meaning":"대기, 분위기"},{"chapter":"47 단원","word":"biology","meaning":"생물학, 생리 작용"},{"chapter":"47 단원","word":"circulate","meaning":"순환하다"},{"chapter":"47 단원","word":"clone","meaning":"복제하다; 복제"},{"chapter":"47 단원","word":"cluster","meaning":"무리, 성단; 무리를 이루다"},{"chapter":"47 단원","word":"compound","meaning":"화합물, 혼합물; 악화시키다, 섞다"},{"chapter":"47 단원","word":"condense","meaning":"응결되다, 압축하다"},{"chapter":"47 단원","word":"cosmos","meaning":"우주, 질서"},{"chapter":"47 단원","word":"digestion","meaning":"소화"},{"chapter":"47 단원","word":"dose","meaning":"복용량"},{"chapter":"47 단원","word":"ecology","meaning":"생태"},{"chapter":"47 단원","word":"ecosystem","meaning":"생태계"},{"chapter":"47 단원","word":"elastic","meaning":"탄성이 있는, 유연한"},{"chapter":"47 단원","word":"epidemic","meaning":"전염병"},{"chapter":"47 단원","word":"extraterrestrial","meaning":"외계의"},{"chapter":"47 단원","word":"friction","meaning":"마찰력, 갈등"},{"chapter":"47 단원","word":"geometry","meaning":"기하학"},{"chapter":"47 단원","word":"gravity","meaning":"중력, 심각성"},{"chapter":"47 단원","word":"hypothesis","meaning":"가설"},{"chapter":"47 단원","word":"ingredient","meaning":"재료"},{"chapter":"47 단원","word":"insulate","meaning":"단열하다, 격리하다"},{"chapter":"47 단원","word":"laboratory","meaning":"실험실"},{"chapter":"47 단원","word":"latitude","meaning":"위도"},{"chapter":"47 단원","word":"longitude","meaning":"경도"},{"chapter":"47 단원","word":"molecule","meaning":"분자"},{"chapter":"47 단원","word":"neural","meaning":"신경의"},{"chapter":"48 단원","word":"nutrition","meaning":"영양"},{"chapter":"48 단원","word":"orbit","meaning":"궤도, 영향권; 궤도를 돌다"},{"chapter":"48 단원","word":"paradigm","meaning":"전형적인 예"},{"chapter":"48 단원","word":"phenomenon","meaning":"현상, 경이로운 사람"},{"chapter":"48 단원","word":"prescribe","meaning":"처방을 내리다, 규정하다"},{"chapter":"48 단원","word":"procedure","meaning":"절차, 수술"},{"chapter":"48 단원","word":"reproduce","meaning":"재생산하다, 번식하다"},{"chapter":"48 단원","word":"respire","meaning":"숨 쉬다"},{"chapter":"48 단원","word":"satellite","meaning":"인공위성, 위성"},{"chapter":"48 단원","word":"substance","meaning":"물질, 본질, 중요성"},{"chapter":"48 단원","word":"vapor","meaning":"증기"},{"chapter":"48 단원","word":"vertical","meaning":"수직의"},{"chapter":"48 단원","word":"virtual","meaning":"사실상의, 가상의"},{"chapter":"48 단원","word":"auditory","meaning":"청각의"},{"chapter":"48 단원","word":"aviation","meaning":"비행, 항공"},{"chapter":"48 단원","word":"by-product","meaning":"부산물, 부작용"},{"chapter":"48 단원","word":"celestial","meaning":"하늘의, 천체의"},{"chapter":"48 단원","word":"clinical","meaning":"임상의, 냉담한"},{"chapter":"48 단원","word":"combustion","meaning":"연소"},{"chapter":"48 단원","word":"duplicate","meaning":"복제하다, 복사하다, 되풀이하다"},{"chapter":"48 단원","word":"dynamic","meaning":"역학, 역동성; 역동적인"},{"chapter":"48 단원","word":"eclipse","meaning":"(해/달의) 식; 빛을 잃게 만들다"},{"chapter":"48 단원","word":"encode","meaning":"부호화하다, 표현하다"},{"chapter":"48 단원","word":"equilibrium","meaning":"평형, 균형"},{"chapter":"48 단원","word":"genetic","meaning":"유전의, 유전학의"},{"chapter":"48 단원","word":"hemisphere","meaning":"반구"},{"chapter":"48 단원","word":"hibernate","meaning":"겨울잠을 자다"},{"chapter":"48 단원","word":"homogeneous","meaning":"동종의, 동질의"},{"chapter":"48 단원","word":"horizon","meaning":"수평선, 지평선, 시야"},{"chapter":"48 단원","word":"medicate","meaning":"약을 투여하다"},{"chapter":"48 단원","word":"metabolic","meaning":"신진대사(대사)의"},{"chapter":"48 단원","word":"syndrome","meaning":"증후군"},{"chapter":"48 단원","word":"theoretical","meaning":"이론의, 이론적인, 이론상으로 가능한"},{"chapter":"48 단원","word":"physiological","meaning":"생리적인"},{"chapter":"48 단원","word":"electronic","meaning":"전자의"},{"chapter":"48 단원","word":"hive","meaning":"벌집"},{"chapter":"48 단원","word":"ripening","meaning":"숙성"},{"chapter":"48 단원","word":"aerial","meaning":"항공기에 의한"},{"chapter":"48 단원","word":"experiment","meaning":"실험; 실험하다"},{"chapter":"48 단원","word":"methodology","meaning":"방법론"},{"chapter":"49 단원","word":"refrigeration","meaning":"냉장"},{"chapter":"49 단원","word":"identifiable","meaning":"인식 가능한"},{"chapter":"49 단원","word":"geometrical","meaning":"기하학적인"},{"chapter":"49 단원","word":"geological","meaning":"지질학의"},{"chapter":"49 단원","word":"cell","meaning":"세포, 감방"},{"chapter":"49 단원","word":"therapist","meaning":"치료사"},{"chapter":"49 단원","word":"psychological","meaning":"심리학적인, 정신의"},{"chapter":"49 단원","word":"landfill","meaning":"쓰레기 매립지"},{"chapter":"49 단원","word":"navigational","meaning":"항해의"},{"chapter":"49 단원","word":"purification","meaning":"정화"},{"chapter":"49 단원","word":"vacuum","meaning":"진공, 공백"},{"chapter":"49 단원","word":"predation","meaning":"포식"},{"chapter":"49 단원","word":"affirm","meaning":"단언하다"},{"chapter":"49 단원","word":"argue","meaning":"논쟁하다, 논증하다"},{"chapter":"49 단원","word":"assert","meaning":"주장하다, 단언하다"},{"chapter":"49 단원","word":"claim","meaning":"주장하다, 요구하다; 주장"},{"chapter":"49 단원","word":"command","meaning":"명령; 명령하다, 지휘하다"},{"chapter":"49 단원","word":"commend","meaning":"칭찬하다, 추천하다, 인정을 받다"},{"chapter":"49 단원","word":"comment","meaning":"의견을 말하다; 의견"},{"chapter":"49 단원","word":"communicate","meaning":"연락을 주고받다, 전하다"},{"chapter":"49 단원","word":"consult","meaning":"상담하다"},{"chapter":"49 단원","word":"contact","meaning":"접촉; 연락하다"},{"chapter":"49 단원","word":"counsel","meaning":"상담하다; 상담"},{"chapter":"49 단원","word":"crave","meaning":"갈망하다"},{"chapter":"49 단원","word":"criticize","meaning":"비판하다, 비평하다"},{"chapter":"49 단원","word":"debate","meaning":"논쟁하다; 논쟁"},{"chapter":"49 단원","word":"demand","meaning":"요구, 수요; 요구하다"},{"chapter":"49 단원","word":"describe","meaning":"말하다, 만들다"},{"chapter":"49 단원","word":"dictate","meaning":"구술하다, 지시하다, 영향을 주다"},{"chapter":"49 단원","word":"disagree","meaning":"뜻이 맞지 않다"},{"chapter":"49 단원","word":"discuss","meaning":"논하다"},{"chapter":"49 단원","word":"exchange","meaning":"대화, 교환; 교환하다"},{"chapter":"49 단원","word":"explicate","meaning":"설명하다"},{"chapter":"49 단원","word":"flatter","meaning":"아첨하다, 자기가 잘난 줄 착각하다"},{"chapter":"49 단원","word":"gossip","meaning":"소문; 험담하다"},{"chapter":"49 단원","word":"imply","meaning":"넌지시 나타내다, 시사하다"},{"chapter":"49 단원","word":"inquire","meaning":"질문하다"},{"chapter":"49 단원","word":"insist","meaning":"고집하다, 주장하다"},{"chapter":"49 단원","word":"mention","meaning":"언급; 말하다"},{"chapter":"49 단원","word":"misconception","meaning":"오해"},{"chapter":"50 단원","word":"order","meaning":"명령, 정돈; 주문하다"},{"chapter":"50 단원","word":"proclaim","meaning":"선포하다, 분명히 드러내다"},{"chapter":"50 단원","word":"profess","meaning":"주장하다, 가르치다"},{"chapter":"50 단원","word":"quarrel","meaning":"말다툼; 말다툼하다"},{"chapter":"50 단원","word":"quote","meaning":"인용하다"},{"chapter":"50 단원","word":"reciprocate","meaning":"화답하다, 보답하다"},{"chapter":"50 단원","word":"recommend","meaning":"추천하다"},{"chapter":"50 단원","word":"refer","meaning":"언급하다, 부르다, 참조하다, 위임하다"},{"chapter":"50 단원","word":"register","meaning":"등록하다, 나타내다; 명부"},{"chapter":"50 단원","word":"remark","meaning":"말하다; 발언"},{"chapter":"50 단원","word":"represent","meaning":"대표하다, 표현하다"},{"chapter":"50 단원","word":"request","meaning":"요청; 요청하다"},{"chapter":"50 단원","word":"require","meaning":"필요로 하다, 요구하다"},{"chapter":"50 단원","word":"respond","meaning":"응답하다, 대응하다"},{"chapter":"50 단원","word":"state","meaning":"상태, 국가; 명시하다"},{"chapter":"50 단원","word":"swear","meaning":"욕을 하다, 맹세하다"},{"chapter":"50 단원","word":"translate","meaning":"번역하다, 바꾸다"},{"chapter":"50 단원","word":"utter","meaning":"완전한; (말을) 하다"},{"chapter":"50 단원","word":"verbal","meaning":"구두의"},{"chapter":"50 단원","word":"whisper","meaning":"속삭이다"},{"chapter":"50 단원","word":"bilingual","meaning":"두 개 언어를 사용하는"},{"chapter":"50 단원","word":"dialect","meaning":"방언"},{"chapter":"50 단원","word":"discourse","meaning":"담론"},{"chapter":"50 단원","word":"enquire","meaning":"문의하다, 묻다"},{"chapter":"50 단원","word":"excuse","meaning":"변명, 핑계, 구실; 용서하다, 양해를 구하다"},{"chapter":"50 단원","word":"gist","meaning":"요지"},{"chapter":"50 단원","word":"narrate","meaning":"이야기를 하다, 설명하다"},{"chapter":"50 단원","word":"nod","meaning":"끄덕이다"},{"chapter":"50 단원","word":"nuance","meaning":"미묘한 차이, 뉘앙스"},{"chapter":"50 단원","word":"paradox","meaning":"역설"},{"chapter":"50 단원","word":"phrase","meaning":"(문)구; 표현하다, 말하다"},{"chapter":"50 단원","word":"proverb","meaning":"속담"},{"chapter":"50 단원","word":"rhetoric","meaning":"미사여구, 수사법"},{"chapter":"50 단원","word":"satire","meaning":"풍자"},{"chapter":"50 단원","word":"terminology","meaning":"전문 용어"},{"chapter":"50 단원","word":"lexical","meaning":"어휘의"},{"chapter":"50 단원","word":"suggestive","meaning":"암시하는, 도발적인"},{"chapter":"50 단원","word":"intonation","meaning":"억양"},{"chapter":"50 단원","word":"acquaintance","meaning":"지인"},{"chapter":"50 단원","word":"referential","meaning":"지시적인"}]; 
+    const EMBEDDED_BOOK_NAME = "조정식 Vocabulary 26";
+    const IS_STUDENT_VERSION = true; 
+
+    // 인증용 구글 시트 URL (JSONP 우회 적용)
+    const AUTH_SHEET_ID = "17ARTCYwJFKBGhZmtsHnyGxLce4Jl5wd9dRmvZFMTJhs";
+
+    // 원장님 구글 폼 ID
+    const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfqF1UuZXmZNsKr6i4y2LBxF8wIbychWIEDk7iXbb0JRezraA/formResponse";
+    const ENTRY_IDS = {
+        seat: "entry.569066082",      
+        name: "entry.497746211",       
+        chapter: "entry.1458418989",    
+        time1: "entry.208605908",      
+        time2: "entry.365892993",     
+        time3: "entry.615892699",     
+        time4: "entry.1840434640",     
+        wrongWords: "entry.1716399298"  
+    };
+
+    let submitted = false;
+    document.getElementById('hidden_iframe').onload = function() {
+        if (submitted) { alert('학습 결과가 원장님께 전송되었습니다.'); submitted = false; }
+    };
+
+    let originalWordData = EMBEDDED_DATA.length > 0 ? EMBEDDED_DATA : [{chapter:"기본단원", word:"upload_required", meaning:"자료를 업로드해주세요"}];
+    let textbookName = EMBEDDED_BOOK_NAME;
+
+    /* --- 상태 변수 --- */
+    let activeWordData = [], pendingQueue = [], boxes = { left: [], mid: [], right: [] };
+    let mode = 0, isEnToKo = true, currentWord = null, isFlipped = false, currentCycle = 1;
+    let currentSessionId = null, globalStopwatch, timer3Sec;
+    let sessionData = { time1: 0, time2: 0, time3: 0, time4: 0, p3Stats: { right: 0, mid: 0, left: 0 }, wrongWords: [] };
+    let isAnimating = false; 
+    let isLoggedIn = false; // 로그인 상태 관리 변수
+
+    /* --- 초기화 블록 --- */
+    window.onload = function() {
+        if (IS_STUDENT_VERSION) {
+            document.getElementById('btnUpload').style.display = 'none';
+        }
+        if (localStorage.getItem('edenSeat')) {
+            document.getElementById('seatInput').value = localStorage.getItem('edenSeat');
+        }
+        if (localStorage.getItem('edenName')) {
+            document.getElementById('nameInput').value = localStorage.getItem('edenName');
+        }
+
+        showStartModal();
+        
+        document.body.addEventListener('touchstart', unlockAudio, {once:true});
+        document.body.addEventListener('click', unlockAudio, {once:true});
+    };
+
+    /* --- 구글 시트 학생 인증 로직 (CORS 우회 JSONP) --- */
+    function fetchAuthData() {
+        return new Promise((resolve, reject) => {
+            const scriptId = 'google-sheet-jsonp';
+            let oldScript = document.getElementById(scriptId);
+            if (oldScript) oldScript.remove();
+
+            window.handleAuthResponse = function(response) {
+                resolve(response);
+                delete window.handleAuthResponse;
+            };
+
+            const script = document.createElement('script');
+            script.id = scriptId;
+            script.src = `https://docs.google.com/spreadsheets/d/${AUTH_SHEET_ID}/gviz/tq?tqx=responseHandler:handleAuthResponse`;
+            script.onerror = () => reject(new Error("Script loading failed"));
+            document.body.appendChild(script);
+            
+            setTimeout(() => reject(new Error("Timeout")), 10000);
+        });
+    }
+
+    /* 분리된 로그인 로직 */
+    async function performLogin() {
+        const name = document.getElementById('nameInput').value.trim();
+        const pw = document.getElementById('pwInput').value.trim();
+
+        if (!name || !pw) {
+            alert("이름과 비밀번호를 모두 입력해 주세요.");
+            return;
+        }
+
+        const loginBtn = document.getElementById('loginBtn');
+        const originalHtml = loginBtn.innerHTML;
+        loginBtn.innerHTML = "인증을 확인하는 중입니다...";
+        loginBtn.style.pointerEvents = "none";
+        loginBtn.style.opacity = "0.7";
+
+        try {
+            const response = await fetchAuthData();
+            let isAuthorized = false;
+
+            if (response && response.status === 'ok') {
+                const rows = response.table.rows;
+                for (let i = 0; i < rows.length; i++) {
+                    if (!rows[i] || !rows[i].c) continue;
+                    
+                    const cellName = rows[i].c[0]; 
+                    const cellPw = rows[i].c[1];   
+                    
+                    const rName = cellName && cellName.v != null ? String(cellName.v).trim() : "";
+                    const rPw = cellPw && cellPw.v != null ? String(cellPw.v).trim() : "";
+
+                    if (rName === name && rPw === pw) {
+                        isAuthorized = true;
+                        break;
+                    }
+                }
+            } else {
+                throw new Error("Invalid response format");
+            }
+
+            if (isAuthorized) {
+                isLoggedIn = true;
+                const seat = document.getElementById('seatInput').value.trim();
+                localStorage.setItem('edenSeat', seat);
+                localStorage.setItem('edenName', name);
+
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('menuSection').classList.remove('hidden');
+            } else {
+                alert("인증 실패! 이름이나 비밀번호가 일치하지 않습니다.");
+            }
+        } catch (error) {
+            console.error("Auth Error:", error);
+            alert("인증 서버 연결 오류!\n네트워크 상태를 확인하시거나 구글 시트 공유 설정('링크가 있는 모든 사용자')을 확인해주세요.");
+        } finally {
+            loginBtn.innerHTML = originalHtml;
+            loginBtn.style.pointerEvents = "auto";
+            loginBtn.style.opacity = "1";
+        }
+    }
+
+    /* --- 마스터 배포 파일 생성 --- */
+    function generateStudentFile() {
+        const bookName = document.getElementById('adminBookName').value.trim();
+        if(!bookName) { alert("교재 제목을 먼저 입력해주세요."); return; }
+        
+        let currentHtml = document.documentElement.outerHTML;
+        const dataJson = JSON.stringify(originalWordData);
+        
+        currentHtml = currentHtml.replace(/const EMBEDDED_DATA = \[\];/, `const EMBEDDED_DATA = ${dataJson};`);
+        currentHtml = currentHtml.replace(/const EMBEDDED_BOOK_NAME = "";/, `const EMBEDDED_BOOK_NAME = "${bookName}";`);
+        currentHtml = currentHtml.replace(/const IS_STUDENT_VERSION = false;/, `const IS_STUDENT_VERSION = true;`);
+
+        const blob = new Blob([currentHtml], { type: 'text/html' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `이든학습_${bookName}.html`;
+        link.click();
+        alert("학생용 배포 파일이 생성되었습니다!");
+    }
+
+    /* --- 모바일 음성 먹통 방지 (Audio Unlock) 및 영어 발음 TTS 복구 --- */
+    let isAudioUnlocked = false; 
+
+    function unlockAudio() {
+        if (isAudioUnlocked || !window.speechSynthesis) return;
+        const u = new SpeechSynthesisUtterance(' '); 
+        u.volume = 0; 
+        u.rate = 10; 
+        window.speechSynthesis.speak(u);
+        isAudioUnlocked = true;
+    }
+
+    function speak(text) { 
+        try {
+            if(!window.speechSynthesis) return;
+            window.speechSynthesis.cancel(); 
+            const u = new SpeechSynthesisUtterance(text); 
+            u.lang = 'en-US'; 
+            u.rate = 0.9; 
+            window.speechSynthesis.speak(u); 
+        } catch(e) { console.warn("TTS Error:", e); }
+    }
+
+    /* --- 구글폼 전송 로직 --- */
+    function sendDataToGoogleForm() {
+        unlockAudio(); 
+        const seat = document.getElementById('seatInput').value.trim() || localStorage.getItem('edenSeat');
+        const name = document.getElementById('nameInput').value.trim() || localStorage.getItem('edenName');
+        
+        if (!seat || !name) { alert("학생 좌석번호와 이름 정보가 없습니다."); return; }
+
+        let h = JSON.parse(localStorage.getItem('leitnerHistory') || '[]');
+        let targetIdx = h.findIndex(x => x.submitted === false);
+        
+        let dataToSend = sessionData;
+        let chapterToSend = document.getElementById('chapterSelect').value;
+
+        if (targetIdx > -1) {
+            chapterToSend = h[targetIdx].chapter;
+            dataToSend = h[targetIdx].data;
+            h[targetIdx].submitted = true;
+            localStorage.setItem('leitnerHistory', JSON.stringify(h));
+        } else {
+            if (!currentSessionId) {
+                alert("전송할 새로운 학습 기록이 없습니다.");
+                return;
+            }
+            let currIdx = h.findIndex(x => x.id === currentSessionId);
+            if (currIdx > -1) {
+                h[currIdx].submitted = true;
+                localStorage.setItem('leitnerHistory', JSON.stringify(h));
+                dataToSend = h[currIdx].data;
+                chapterToSend = h[currIdx].chapter;
+            }
+        }
+
+        const form = document.createElement("form");
+        form.action = GOOGLE_FORM_URL; form.method = "POST"; form.target = "hidden_iframe";
+        
+        const add = (n,v) => { const i = document.createElement("input"); i.type = "hidden"; i.name = n; i.value = v; form.appendChild(i); };
+        
+        add(ENTRY_IDS.seat, seat); add(ENTRY_IDS.name, name); add(ENTRY_IDS.chapter, chapterToSend);
+        add(ENTRY_IDS.time1, formatTimeKor(dataToSend.time1)); add(ENTRY_IDS.time2, formatTimeKor(dataToSend.time2));
+        add(ENTRY_IDS.time3, formatTimeKor(dataToSend.time3)); add(ENTRY_IDS.time4, formatTimeKor(dataToSend.time4));
+        
+        const wrongStr = dataToSend.wrongWords.map(w => `${w.word}|${w.meaning||""}`).join('\n') || "없음";
+        add(ENTRY_IDS.wrongWords, wrongStr);
+        
+        document.body.appendChild(form); submitted = true; form.submit();
+        alert(`[${chapterToSend}] 단원의 학습 결과가 원장님께 정상적으로 전송 중입니다.`);
+        
+        currentSessionId = null;
+        sessionData = { time1: 0, time2: 0, time3: 0, time4: 0, p3Stats: { right: 0, mid: 0, left: 0 }, wrongWords: [] };
+
+        setTimeout(() => { if (document.body.contains(form)) document.body.removeChild(form); }, 1000);
+    }
+
+    function formatTimeKor(s) { if(!s||s===0) return "0초"; let m=Math.floor(s/60); return m>0 ? `${m}분 ${s%60}초` : `${s%60}초`; }
+
+    function startRealtimeStopwatch() {
+        clearInterval(globalStopwatch);
+        document.getElementById('stopwatchDisplay').style.display = 'block';
+        globalStopwatch = setInterval(() => {
+            if (mode === 1) sessionData.time1++; else if (mode === 2) sessionData.time2++; else if (mode === 3) sessionData.time3++; else if (mode === 4) sessionData.time4++;
+            let s = [0, sessionData.time1, sessionData.time2, sessionData.time3, sessionData.time4][mode];
+            document.getElementById('stopwatchDisplay').innerText = `⏱ ${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
+            updateSessionToStorage();
+        }, 1000);
+    }
+
+    function updateSessionToStorage() {
+        if (!currentSessionId) return;
+        let h = JSON.parse(localStorage.getItem('leitnerHistory') || '[]');
+        let i = h.findIndex(x => x.id === currentSessionId);
+        if (i > -1) { h[i].data = sessionData; localStorage.setItem('leitnerHistory', JSON.stringify(h)); }
+        if (sessionData.wrongWords.length > 0) localStorage.setItem('leitnerWrongWords', JSON.stringify(sessionData.wrongWords));
+    }
+
+    /* 🔥 다른 단원으로 변경 시 미전송 검사 로직 보강 */
+    function handleChapterChange(e) {
+        let h = JSON.parse(localStorage.getItem('leitnerHistory') || '[]');
+        let unsubmitted = h.find(x => x.submitted === false);
+        const chs = [...new Set(originalWordData.map(x=>x.chapter))];
+
+        if (unsubmitted && unsubmitted.chapter !== e.target.value) {
+            if (chs.includes(unsubmitted.chapter)) {
+                alert(`[${unsubmitted.chapter}] 단원의 학습 결과가 아직 전송되지 않았습니다.\n다른 단원을 학습하려면 먼저 [주황색: 학습 결과 원장님께 전송하기] 버튼을 눌러주세요.`);
+                e.target.value = unsubmitted.chapter; 
+                return;
+            } else {
+                unsubmitted.submitted = true;
+                localStorage.setItem('leitnerHistory', JSON.stringify(h));
+            }
+        }
+        
+        currentSessionId = null; 
+        showStartModal(); 
+    }
+
+    /* --- 앱 초기화 및 시작 --- */
+    function initApp(m, isNew = false) {
+        unlockAudio(); 
+        
+        const selectedCh = document.getElementById('chapterSelect').value;
+        const chs = [...new Set(originalWordData.map(x=>x.chapter))];
+
+        let h = JSON.parse(localStorage.getItem('leitnerHistory') || '[]');
+        let unsubmitted = h.find(x => x.submitted === false);
+        
+        // 강제 전송 검사 강화
+        if (unsubmitted && unsubmitted.chapter !== selectedCh) {
+            if (chs.includes(unsubmitted.chapter)) {
+                alert(`[${unsubmitted.chapter}] 단원의 학습이 완료되지 않았거나 전송되지 않았습니다.\n이전 단원의 [주황색: 학습 결과 원장님께 전송하기] 버튼을 꼭 눌러주세요.`);
+                document.getElementById('chapterSelect').value = unsubmitted.chapter;
+                return;
+            } else {
+                unsubmitted.submitted = true;
+                localStorage.setItem('leitnerHistory', JSON.stringify(h));
+            }
+        }
+
+        mode = m;
+        isEnToKo = document.querySelector('input[name="modalLang"]:checked').value === 'en2ko';
+        document.querySelector(`input[name="topLang"][value="${isEnToKo?'en2ko':'ko2en'}"]`).checked = true;
+
+        // 세션 데이터 복구 및 생성 로직 안정화
+        if (!currentSessionId) {
+            if (unsubmitted && unsubmitted.chapter === selectedCh) {
+                currentSessionId = unsubmitted.id;
+                sessionData = unsubmitted.data || { time1: 0, time2: 0, time3: 0, time4: 0, p3Stats: { right: 0, mid: 0, left: 0 }, wrongWords: [] };
+            } else {
+                currentSessionId = Date.now();
+                sessionData = { time1: 0, time2: 0, time3: 0, time4: 0, p3Stats: { right: 0, mid: 0, left: 0 }, wrongWords: [] };
+                
+                const today = new Date();
+                const dateStr = `${today.getFullYear()}.${String(today.getMonth()+1).padStart(2,'0')}.${String(today.getDate()).padStart(2,'0')} ${String(today.getHours()).padStart(2,'0')}:${String(today.getMinutes()).padStart(2,'0')}`;
+                
+                h.push({ 
+                    id: currentSessionId, 
+                    chapter: selectedCh, 
+                    date: dateStr, 
+                    data: sessionData, 
+                    valid: true,
+                    submitted: false 
+                });
+                localStorage.setItem('leitnerHistory', JSON.stringify(h));
+            }
+        }
+
+        activeWordData = originalWordData.filter(item => item.chapter === selectedCh);
+        if (activeWordData.length === 0) activeWordData = [...originalWordData];
+
+        pendingQueue = [...activeWordData]; 
+        boxes = { left: [], mid: [], right: [] }; 
+        if(mode === 2) currentCycle = 1;
+        
+        document.getElementById('modalOverlay').style.display = 'none';
+        
+        const titleEl = document.getElementById('modeTitle');
+        const dashEl = document.getElementById('mainDash');
+        const timerEl = document.getElementById('timerContainer');
+        const badgeEl = document.getElementById('cycleBadge');
+        const progressEl = document.getElementById('progressText');
+
+        if(mode === 1) {
+            titleEl.innerText = "1차 학습: 단어 익히기";
+            dashEl.classList.add('hidden');
+            timerEl.style.display = 'none';
+            badgeEl.style.display = 'none';
+            document.getElementById('mainArea').className = 'main-area';
+            progressEl.className = 'progress-badge badge-default';
+        } else if(mode === 2) {
+            titleEl.innerText = "2차 학습: 분류 훈련";
+            dashEl.classList.remove('hidden');
+            timerEl.style.display = 'none';
+            badgeEl.style.display = 'block';
+            badgeEl.innerText = `${currentCycle}회독`;
+            badgeEl.className = `progress-badge badge-cycle-${currentCycle}`;
+            progressEl.className = `progress-badge badge-cycle-${currentCycle}`;
+            document.getElementById('mainArea').className = `main-area cycle-${currentCycle}`;
+        } else if(mode === 3) {
+            titleEl.innerText = "3차 학습: 실전 테스트!";
+            dashEl.classList.remove('hidden');
+            timerEl.style.display = 'block';
+            badgeEl.style.display = 'block';
+            badgeEl.innerText = '최종 테스트';
+            badgeEl.className = 'progress-badge badge-cycle-3';
+            progressEl.className = 'progress-badge badge-cycle-3';
+            document.getElementById('mainArea').className = 'main-area cycle-3';
+        }
+
+        startRealtimeStopwatch(); 
+        nextCard();
+    }
+
+    function startMode4() {
+        const selectedCh = document.getElementById('chapterSelect').value;
+        const chs = [...new Set(originalWordData.map(x=>x.chapter))];
+
+        let h = JSON.parse(localStorage.getItem('leitnerHistory') || '[]');
+        let unsubmitted = h.find(x => x.submitted === false);
+        
+        if (unsubmitted && unsubmitted.chapter !== selectedCh) {
+            if (chs.includes(unsubmitted.chapter)) {
+                alert(`[${unsubmitted.chapter}] 단원의 학습 결과가 아직 전송되지 않았습니다.\n이전 단원의 [주황색: 학습 결과 원장님께 전송하기] 버튼을 꼭 눌러주세요.`);
+                document.getElementById('chapterSelect').value = unsubmitted.chapter;
+                return;
+            } else {
+                unsubmitted.submitted = true;
+                localStorage.setItem('leitnerHistory', JSON.stringify(h));
+            }
+        }
+
+        let savedWrongs = JSON.parse(localStorage.getItem('leitnerWrongWords') || '[]');
+        if (savedWrongs.length === 0) { alert("저장된 오답이 없습니다. 3차 실전 테스트를 먼저 진행하세요!"); return; }
+        
+        if (!currentSessionId) {
+            if (unsubmitted && unsubmitted.chapter === selectedCh) {
+                currentSessionId = unsubmitted.id;
+                sessionData = unsubmitted.data || { time1: 0, time2: 0, time3: 0, time4: 0, p3Stats: { right: 0, mid: 0, left: 0 }, wrongWords: [] };
+            } else {
+                currentSessionId = Date.now();
+                sessionData = { time1: 0, time2: 0, time3: 0, time4: 0, p3Stats: { right: 0, mid: 0, left: 0 }, wrongWords: [] };
+            }
+        }
+
+        mode = 4; activeWordData = [...savedWrongs]; 
+        pendingQueue = [...activeWordData]; 
+        boxes = { left: [], mid: [], right: [] }; 
+        
+        document.getElementById('modalOverlay').style.display = 'none';
+        document.getElementById('modeTitle').innerText = "4차 학습: 오답 완벽 체화";
+        document.getElementById('mainDash').classList.remove('hidden');
+        document.getElementById('timerContainer').style.display = 'none';
+        
+        const badgeEl = document.getElementById('cycleBadge');
+        badgeEl.style.display = 'block';
+        badgeEl.innerText = '오답 복습';
+        badgeEl.className = 'progress-badge badge-cycle-4';
+        document.getElementById('progressText').className = 'progress-badge badge-cycle-4';
+        document.getElementById('mainArea').className = 'main-area cycle-4';
+
+        startRealtimeStopwatch(); 
+        nextCard();
+    }
+
+    /* --- 핵심 카드 교체 로직 --- */
+    function nextCard() {
+        isFlipped = false;
+        const c = document.getElementById('wordCard'), w = document.getElementById('swipeWrapper');
+        c.style.transition = 'none'; c.classList.remove('is-flipped');
+        w.style.transition = 'none'; w.style.opacity = '1'; w.style.transform = 'translate(0,0) rotate(0)';
+        
+        document.getElementById('frontGuide').innerText = "터치하여 확인";
+        document.getElementById('backGuide').innerText = "밀어서 분류하세요";
+
+        setTimeout(() => { c.style.transition = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)'; w.style.transition = 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s'; }, 50);
+        clearInterval(timer3Sec);
+        
+        if (pendingQueue.length === 0) {
+            return showSummary();
+        }
+        currentWord = pendingQueue.shift();
+        
+        updateUI();
+        
+        if (isEnToKo) speak(currentWord.word);
+        
+        if (mode === 3) start3Timer();
+    }
+
+    /* 🔥 영어 3열 배치 및 반응형 PC UI 폰트 크기 계산 */
+    function updateUI() {
+        if (!currentWord) return;
+        const f = document.getElementById('frontText'), b = document.getElementById('backText');
+        
+        let baseMult = window.innerWidth > 768 ? 1.3 : 1.0;
+        const mult = parseFloat(document.getElementById('fontSizeLevel').value) * baseMult;
+
+        let wordText = currentWord.word || "";       
+        let meaningText = currentWord.meaning || ""; 
+
+        let meaningLines = meaningText.split(/\s*,\s*/);
+        let meaningFormatted = meaningLines.join('<br>');
+        let linesCount = meaningLines.length;
+
+        let sizeWord = 40 * mult;
+        let sizeMeaning = 38 * mult; 
+
+        let len = meaningText.length;
+        if (linesCount >= 4 || len > 40) {
+            sizeMeaning = 20 * mult;
+        } else if (linesCount === 3 || len > 20) {
+            sizeMeaning = 26 * mult;
+        } else if (linesCount === 2 || len > 10) {
+            sizeMeaning = 32 * mult;
+        }
+
+        let frontHTML = `<div style="font-size:${sizeWord}px; font-weight:900; color:#1a5f7a; line-height:1.2;">${wordText}</div>`;
+        let backHTML = `<div style="font-size:${sizeMeaning}px; font-weight:700; color:#333; word-break:keep-all; line-height:1.5;">${meaningFormatted}</div>`;
+
+        if (isEnToKo) {
+            f.innerHTML = frontHTML;
+            b.innerHTML = backHTML;
+            f.className = "word-text";
+            b.className = "word-text";
+        } else {
+            f.innerHTML = backHTML;
+            b.innerHTML = frontHTML;
+            f.className = "word-text";
+            b.className = "word-text";
+        }
+        
+        const totalCount = activeWordData.length;
+        if (mode === 1) {
+            document.getElementById('progressText').innerText = `진행: ${totalCount - pendingQueue.length} / ${totalCount}`;
+        } else {
+            document.getElementById('progressText').innerText = `완료: ${boxes.right.length} / ${totalCount}`;
+        }
+        
+        document.getElementById('cntLeft').innerText = boxes.left.length;
+        document.getElementById('cntMid').innerText = boxes.mid.length;
+        document.getElementById('cntRight').innerText = boxes.right.length;
+    }
+
+    /* --- 결산 및 라운드 재개 --- */
+    function showSummary() {
+        clearInterval(globalStopwatch); updateSessionToStorage();
+        document.getElementById('modalOverlay').style.display = 'flex';
+        const m = document.getElementById('resultModal'); m.classList.remove('hidden');
+        document.getElementById('startModal').classList.add('hidden');
+        document.getElementById('historyModal').classList.add('hidden');
+        
+        document.getElementById('resLeft').innerText = boxes.left.length;
+        document.getElementById('resMid').innerText = boxes.mid.length;
+        document.getElementById('resRight').innerText = boxes.right.length;
+        const btns = document.getElementById('resultActionBtns');
+
+        if (mode === 1) {
+            document.getElementById('resultTitle').innerText = "1차 학습 완료!";
+            document.getElementById('resultMsg').innerText = "단어를 모두 훑어보았습니다.";
+            btns.innerHTML = `<button class="btn-main btn-blue" onclick="initApp(1, false)">다시 연습하기</button><button class="btn-main btn-orange" onclick="initApp(2, false)">2차 학습 시작하기</button>`;
+        } else if (mode === 4) {
+            if (boxes.right.length === activeWordData.length) {
+                document.getElementById('resultTitle').innerText = "오답 정복 완료!"; document.getElementById('resultMsg').innerText = "틀렸던 단어를 모두 암기했습니다!";
+                btns.innerHTML = `<button class="btn-main btn-gray" onclick="showStartModal()">메뉴로 가기</button>`; localStorage.removeItem('leitnerWrongWords'); 
+            } else {
+                document.getElementById('resultTitle').innerText = "라운드 정리"; document.getElementById('resultMsg').innerText = "남은 오답 카드를 다시 훈련합니다.";
+                btns.innerHTML = `<button class="btn-main btn-blue" onclick="resumeRound()">다음 라운드 진행</button>`;
+            }
+        } else {
+            if (boxes.right.length === activeWordData.length) {
+                if (mode === 2 && currentCycle < 3) {
+                    document.getElementById('resultTitle').innerText = `${currentCycle}회독 완료!`; document.getElementById('resultMsg').innerText = `이어서 ${currentCycle + 1}회독을 진행합니다.`;
+                    btns.innerHTML = `<button class="btn-main btn-orange" onclick="startNextCycle()">다음 회독 시작</button>`;
+                } else if (mode === 2 && currentCycle === 3) {
+                    document.getElementById('resultTitle').innerText = "2차 학습 완료!"; document.getElementById('resultMsg').innerText = `모든 분류가 끝났습니다. 실전 테스트로 이동하세요.`;
+                    btns.innerHTML = `<button class="btn-main btn-green" onclick="initApp(3, false)">3차 테스트 시작</button>`;
+                } else {
+                    document.getElementById('resultTitle').innerText = "최종 테스트 통과!"; document.getElementById('resultMsg').innerHTML = `수고하셨습니다!<br>틀린 문제는 '4차 학습'에 저장되었습니다.`;
+                    btns.innerHTML = `<button class="btn-main btn-gray" onclick="showStartModal()">메뉴로 가기</button>`;
+                }
+            } else {
+                document.getElementById('resultTitle').innerText = "라운드 정리"; document.getElementById('resultMsg').innerText = "남은 카드를 다시 훈련합니다.";
+                btns.innerHTML = `<button class="btn-main btn-blue" onclick="resumeRound()">다음 라운드 진행</button>`;
+            }
+        }
+    }
+
+    function resumeRound() {
+        document.getElementById('modalOverlay').style.display = 'none';
+        pendingQueue = [...boxes.left, ...boxes.mid];
+        boxes.left = []; boxes.mid = [];
+        startRealtimeStopwatch(); nextCard();
+    }
+
+    function startNextCycle() {
+        document.getElementById('modalOverlay').style.display = 'none'; currentCycle++;
+        const badgeEl = document.getElementById('cycleBadge');
+        badgeEl.innerText = `${currentCycle}회독`; badgeEl.className = `progress-badge badge-cycle-${currentCycle}`;
+        document.getElementById('progressText').className = `progress-badge badge-cycle-${currentCycle}`;
+        document.getElementById('mainArea').className = `main-area cycle-${currentCycle}`;
+        
+        pendingQueue = [...activeWordData]; 
+        boxes = { left: [], mid: [], right: [] };
+        startRealtimeStopwatch(); nextCard();
+    }
+
+    /* ====== 엑셀(CSV) 한글 깨짐 방지 3열 파서 ====== */
+    function triggerCsvUpload() { document.getElementById('csvFileInput').click(); }
+    
+    function handleCsvUpload(ev) {
+        const f = ev.target.files[0]; if(!f) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const buffer = e.target.result;
+            const utf8Text = new TextDecoder('utf-8').decode(buffer);
+            const eucKrText = new TextDecoder('euc-kr').decode(buffer);
+            const utf8Match = (utf8Text.match(/[가-힣]/g) || []).length;
+            const eucKrMatch = (eucKrText.match(/[가-힣]/g) || []).length;
+            parseCSVText((eucKrMatch > utf8Match) ? eucKrText : utf8Text);
+        };
+        reader.readAsArrayBuffer(f);
+        ev.target.value = ''; 
+    }
+
+    function parseCSVText(text) {
+        text = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        const rows = text.split('\n');
+        const data = [];
+        for(let i=0; i<rows.length; i++){
+            let row = rows[i].trim(); if(!row) continue;
+            const c = []; let curr = '', inQ = false;
+            for(let j=0; j<row.length; j++) {
+                if(row[j]==='"') inQ = !inQ; else if(row[j]===',' && !inQ) { c.push(curr); curr=''; } else curr += row[j];
+            }
+            c.push(curr);
+            
+            if(c.length >= 3){
+                let ch=c[0].trim().replace(/^"|"$/g, ''), 
+                    wo=c[1].trim().replace(/^"|"$/g, ''), 
+                    me=c.slice(2).join(',').trim().replace(/^"|"$/g, '');
+                if(i===0 && (ch.includes('단원')||wo.includes('단어'))) continue; 
+                if(ch && wo) data.push({chapter:ch, word:wo, meaning:me});
+            }
+        }
+        if(data.length>0){
+            originalWordData = data;
+            
+            let currentVal = document.getElementById('chapterSelect').value;
+            const chs = [...new Set(data.map(x=>x.chapter))];
+            const sel = document.getElementById('chapterSelect'); sel.innerHTML = '';
+            chs.forEach(x=>{ let o=document.createElement('option'); o.value=x; o.text=x; sel.appendChild(o); });
+            
+            let h = JSON.parse(localStorage.getItem('leitnerHistory') || '[]');
+            let unsubmitted = h.find(x => x.submitted === false);
+            if (unsubmitted && chs.includes(unsubmitted.chapter)) {
+                sel.value = unsubmitted.chapter;
+            } else if (chs.includes(currentVal)) {
+                sel.value = currentVal;
+            }
+
+            document.getElementById('genFileBtn').disabled = false;
+            document.getElementById('genFileBtn').style.opacity = "1";
+            alert("업로드 성공! 이제 교재명을 입력하고 파일 제작 버튼을 누르세요.");
+        } else { alert("올바른 형식이 아닙니다. (단원, 단어, 뜻 3열 확인)"); }
+    }
+
+    /* --- 🔥 부가 메뉴 관리 및 미전송 단원 고정 로직 추가 --- */
+    function resetSessionAndShowModal() { 
+        currentSessionId = null; 
+        showStartModal(); 
+    }
+
+    function showStartModal() { 
+        clearInterval(globalStopwatch);
+        document.getElementById('modalOverlay').style.display = 'flex';
+        document.getElementById('resultModal').classList.add('hidden');
+        document.getElementById('historyModal').classList.add('hidden');
+        document.getElementById('guideModal').classList.add('hidden');
+        
+        // 단원 목록 세팅 및 미전송 단원 자동 선택 로직 추가
+        const chs = [...new Set(originalWordData.map(x=>x.chapter))];
+        const sel = document.getElementById('chapterSelect'); 
+        sel.innerHTML = '';
+        chs.forEach(x=>{ let o=document.createElement('option'); o.value=x; o.text=x; sel.appendChild(o); });
+        
+        let h = JSON.parse(localStorage.getItem('leitnerHistory') || '[]');
+        let unsubmitted = h.find(x => x.submitted === false);
+        if (unsubmitted && chs.includes(unsubmitted.chapter)) {
+            sel.value = unsubmitted.chapter;
+        }
+
+        if (IS_STUDENT_VERSION) {
+            document.getElementById('adminModal').classList.add('hidden');
+            document.getElementById('startModal').classList.remove('hidden');
+            document.getElementById('studentBookTitle').innerText = textbookName;
+            
+            if (isLoggedIn) {
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('menuSection').classList.remove('hidden');
+            } else {
+                document.getElementById('loginSection').classList.remove('hidden');
+                document.getElementById('menuSection').classList.add('hidden');
+            }
+
+        } else {
+            document.getElementById('adminModal').classList.remove('hidden');
+            document.getElementById('startModal').classList.add('hidden');
+        }
+    }
+
+    function showGuideModal() {
+        document.getElementById('startModal').classList.add('hidden');
+        document.getElementById('guideModal').classList.remove('hidden');
+    }
+    
+    function closeGuideModal() {
+        document.getElementById('guideModal').classList.add('hidden');
+        document.getElementById('startModal').classList.remove('hidden');
+    }
+
+    function showHistory() {
+        clearInterval(globalStopwatch); updateSessionToStorage();
+        document.getElementById('modalOverlay').style.display = 'flex';
+        document.getElementById('historyModal').classList.remove('hidden');
+        document.getElementById('startModal').classList.add('hidden');
+        document.getElementById('resultModal').classList.add('hidden');
+        document.getElementById('adminModal').classList.add('hidden');
+        document.getElementById('guideModal').classList.add('hidden');
+        
+        const list = document.getElementById('historyList'); list.innerHTML = '';
+        const history = JSON.parse(localStorage.getItem('leitnerHistory') || '[]');
+        if (history.length === 0) { list.innerHTML = '<tr><td colspan="7" style="padding:20px;">학습 기록이 없습니다.</td></tr>'; return; }
+
+        history.reverse().forEach(r => {
+            const d = r.data, t = d.time1 + d.time2 + d.time3 + d.time4;
+            const w = d.wrongWords.map(x => `<b>${x.word}</b> | ${x.meaning || ""}`).join('<br>') || '-';
+            list.innerHTML += `<tr style="border-bottom:1px solid #eee"><td>${r.chapter}<br><span style="font-size:10px;color:#999;">${r.date.split(' ')[1]||''}</span></td><td>${formatTimeKor(d.time1)}</td><td>${formatTimeKor(d.time2)}</td><td>${formatTimeKor(d.time3)}</td><td>${formatTimeKor(d.time4)}</td><td style="font-weight:bold; color:#e74c3c;">${formatTimeKor(t)}</td><td class="wrong-words-cell">${w}</td></tr>`;
+        });
+    }
+
+    function closeHistory() { document.getElementById('historyModal').classList.add('hidden'); showStartModal(); }
+    function syncLangAndUpdate() { isEnToKo = document.querySelector('input[name="topLang"]:checked').value === 'en2ko'; document.querySelector(`input[name="modalLang"][value="${isEnToKo?'en2ko':'ko2en'}"]`).checked = true; updateUI(); }
+    function clearAllHistory() { if(confirm("모든 기록을 삭제합니다.")) { localStorage.removeItem('leitnerHistory'); localStorage.removeItem('leitnerWrongWords'); alert("초기화되었습니다."); showHistory(); } }
+    
+    function exportToCSV() {
+        let history = JSON.parse(localStorage.getItem('leitnerHistory') || '[]');
+        if (history.length === 0) { alert("기록이 없습니다."); return; }
+        let csvContent = "\uFEFF학습일시,단원,1차 소요시간,2차 소요시간,3차 소요시간,4차 소요시간,총 소요시간,오답노트\n";
+        history.forEach(r => {
+            let d = r.data, t = d.time1 + d.time2 + d.time3 + d.time4, w = d.wrongWords.map(w => `${w.word}|${w.meaning || ""}`).join(' / ');
+            csvContent += `"${r.date}","${r.chapter}","${formatTimeKor(d.time1)}","${formatTimeKor(d.time2)}","${formatTimeKor(d.time3)}","${formatTimeKor(d.time4)}","${formatTimeKor(t)}","${w}"\n`;
+        });
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }); const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "학습기록.csv"; link.click();
+    }
+
+    /* --- 🔥 터치 및 마우스 제어 --- */
+    function start3Timer() {
+        let r = 3000; 
+        const b = document.getElementById('timerBar'); 
+        b.style.transition = 'none'; 
+        b.style.width = '100%';
+        setTimeout(() => { b.style.transition = 'width 3s linear'; b.style.width = '0%'; }, 50);
+        timer3Sec = setInterval(() => {
+            r -= 100; 
+            if (r <= 0) {
+                clearInterval(timer3Sec); 
+                speak("Time over"); 
+                if (!isFlipped) flipCard(); 
+                setTimeout(() => fly('left'), 1000);
+            }
+        }, 100);
+    }
+
+    const swipeWrap = document.getElementById('swipeWrapper');
+    let isDragging = false, startX = 0, startY = 0, curX = 0, curY = 0;
+    
+    swipeWrap.addEventListener('pointerdown', e => { 
+        if (isAnimating) return; 
+        isDragging = true; 
+        startX = e.clientX; 
+        startY = e.clientY; 
+        curX = 0; 
+        curY = 0;
+        swipeWrap.style.transition = 'none'; 
+        swipeWrap.style.cursor = 'grabbing';
+        swipeWrap.setPointerCapture(e.pointerId); 
+    });
+    
+    swipeWrap.addEventListener('pointermove', e => { 
+        if (!isDragging || isAnimating || (!isFlipped && mode !== 1)) return; 
+        curX = e.clientX - startX; 
+        curY = e.clientY - startY; 
+        swipeWrap.style.transform = `translate(${curX}px, ${curY}px) rotate(${curX * 0.05}deg)`; 
+    });
+    
+    swipeWrap.addEventListener('pointerup', e => {
+        if (!isDragging || isAnimating) return; 
+        isDragging = false; 
+        swipeWrap.style.cursor = 'grab';
+        swipeWrap.releasePointerCapture(e.pointerId);
+        
+        const dist = Math.hypot(curX, curY);
+        if (dist < 15) { 
+            if (!isFlipped) flipCard(); 
+            else if (mode === 1) fly('left'); 
+            return; 
+        }
+        
+        if (mode === 1) fly('left'); 
+        else if (!isFlipped) { 
+            swipeWrap.style.transition = '0.3s'; 
+            swipeWrap.style.transform = 'translate(0,0)'; 
+        }
+        else if (curX > 80) fly('right'); 
+        else if (curX < -80) fly('left'); 
+        else if (curY < -80) fly('mid'); 
+        else { 
+            swipeWrap.style.transition = '0.3s'; 
+            swipeWrap.style.transform = 'translate(0,0)'; 
+        }
+    });
+
+    function flipCard() { 
+        isFlipped = true; 
+        document.getElementById('wordCard').classList.add('is-flipped'); 
+        if (mode === 1) document.getElementById('frontGuide').innerText = "밀어서 다음 단어로";
+        
+        if (!isEnToKo) speak(currentWord.word); // 뜻->어휘 모드일 때 뒷면(영어) 발음
+    }
+    
+    function fly(dir) {
+        if (isAnimating) return;
+        isAnimating = true; 
+        clearInterval(timer3Sec);
+        
+        if (mode === 3 || mode === 4) { 
+            if (dir === 'right') sessionData.p3Stats.right++; 
+            else if (dir === 'mid') sessionData.p3Stats.mid++; 
+            else sessionData.p3Stats.left++;
+            
+            if (dir !== 'right' && !sessionData.wrongWords.some(x => x.word === currentWord.word)) {
+                sessionData.wrongWords.push({...currentWord});
+            }
+        }
+        
+        if (dir === 'right') boxes.right.push(currentWord); 
+        else if (dir === 'left') boxes.left.push(currentWord); 
+        else boxes.mid.push(currentWord); 
+        
+        swipeWrap.style.transition = 'transform 0.4s ease-out, opacity 0.3s'; 
+        swipeWrap.style.opacity = '0';
+        let tx = (dir === 'right' ? 500 : (dir === 'left' ? -500 : 0));
+        let ty = (dir === 'mid' ? -600 : 0);
+        swipeWrap.style.transform = `translate(${tx}px, ${ty}px) rotate(${tx * 0.1}deg)`;
+        
+        setTimeout(() => {
+            try { nextCard(); } catch(e) { console.error(e); } finally { isAnimating = false; }
+        }, 350);
+    }
+    
+    window.addEventListener('resize', () => { if(isFlipped || !isAnimating) updateUI(); });
+
+</script>
+
+</body></html>
